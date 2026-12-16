@@ -2,7 +2,9 @@
 
 2026-12-16 · Chubby-Marmot · 히말라야 마멋 플레이어 캐릭터
 
-**기립 자세 검토용 최신 파일은 [08번 리그 v3](../Models/Himalayan08-Rig-v3/README.md)다.** [Blender 측면 보기](../Models/Himalayan08-Rig-v3/Marmot08.blend)와 [측면 영상](../Models/Himalayan08-Rig-v3/Marmot08-Motion.mp4)으로 확인한다. 앞다리와 손목 각도, 엉덩이 높이, 뒷발과 꼬리 윤곽을 수정했다. 뼈가 31개로 늘어 v3 모델과 클립을 함께 사용한다. 사용자 기립 자세 검토 전까지 보행 개선은 보류한다.
+**기립 자세 검토용 최신 파일은 [08번 리그 v4](../Models/Himalayan08-Rig-v4/README.md)다.** 팔과 가슴, 꼬리와 엉덩이 접힘을 수정했다. Plume 3개를 제거해 28개 뼈를 사용한다. 사용자 요청에 따라 이후 수정도 기존 v4 파일에 반영한다. 새 버전 파일이나 폴더를 매번 만들지 않는다. 사선 확대 비교와 전환 영상으로 검토한다. 보행 개선은 보류 중이다.
+
+**이전 시안은 [08번 리그 v3](../Models/Himalayan08-Rig-v3/README.md)다.** [Blender 측면 보기](../Models/Himalayan08-Rig-v3/Marmot08.blend)와 [측면 영상](../Models/Himalayan08-Rig-v3/Marmot08-Motion.mp4)으로 확인한다. 앞다리와 손목 각도, 엉덩이 높이, 뒷발과 꼬리 윤곽을 수정했다. 뼈가 31개로 늘어 v3 모델과 클립을 함께 사용한다. 사용자 기립 자세 검토 전까지 보행 개선은 보류한다.
 
 **이전 버전은 [08번 리그 v2](../Models/Himalayan08-Rig-v2/README.md)다.** [Blender](../Models/Himalayan08-Rig-v2/Marmot08.blend)와 FBX, GLB에 26개 뼈와 Idle, Walk, Rise, Look, Lower 클립이 있다. 실사 기립 자세를 참고해 앞발을 모으고 목과 가슴, 복부 변형을 보정했다. [기립 전환 영상](../Models/Himalayan08-Rig-v2/Marmot08-Motion.mp4)과 [기존 23개 뼈 버전](../Models/Himalayan08-Rig/README.md)을 비교할 수 있다. Walk는 제자리 보행이다. Unity 실행 검증은 아직 하지 않았다.
 
