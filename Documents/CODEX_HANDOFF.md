@@ -2,11 +2,15 @@
 
 2026-12-16 · Chubby-Marmot · 히말라야 마멋 플레이어 캐릭터
 
-**기립 자세 검토용 최신 파일은 [08번 리그 v4](../Models/Himalayan08-Rig-v4/README.md)다.** 팔과 가슴, 꼬리와 엉덩이 접힘을 수정했다. Plume 3개를 제거해 28개 뼈를 사용한다. 사용자 요청에 따라 이후 수정도 기존 v4 파일에 반영한다. 새 버전 파일이나 폴더를 매번 만들지 않는다. 사선 확대 비교와 전환 영상으로 검토한다. 보행 개선은 보류 중이다.
+## 2026-12-16 작업 및 최종 상태
 
-**이전 시안은 [08번 리그 v3](../Models/Himalayan08-Rig-v3/README.md)다.** [Blender 측면 보기](../Models/Himalayan08-Rig-v3/Marmot08.blend)와 [측면 영상](../Models/Himalayan08-Rig-v3/Marmot08-Motion.mp4)으로 확인한다. 앞다리와 손목 각도, 엉덩이 높이, 뒷발과 꼬리 윤곽을 수정했다. 뼈가 31개로 늘어 v3 모델과 클립을 함께 사용한다. 사용자 기립 자세 검토 전까지 보행 개선은 보류한다.
+**현재 기준은 마지막 손목·엉덩이 보정을 되돌린 [08번 리그 v4](../Models/Himalayan08-Rig-v4/README.md)다.** [Blender](../Models/Himalayan08-Rig-v4/Marmot08.blend)는 Rise 첫 프레임에서 열린다. 기립 자세는 Look 첫 프레임과 [전환 영상](../Models/Himalayan08-Rig-v4/Marmot08-Motion.mp4)에서 확인한다.
 
-**이전 버전은 [08번 리그 v2](../Models/Himalayan08-Rig-v2/README.md)다.** [Blender](../Models/Himalayan08-Rig-v2/Marmot08.blend)와 FBX, GLB에 26개 뼈와 Idle, Walk, Rise, Look, Lower 클립이 있다. 실사 기립 자세를 참고해 앞발을 모으고 목과 가슴, 복부 변형을 보정했다. [기립 전환 영상](../Models/Himalayan08-Rig-v2/Marmot08-Motion.mp4)과 [기존 23개 뼈 버전](../Models/Himalayan08-Rig/README.md)을 비교할 수 있다. Walk는 제자리 보행이다. Unity 실행 검증은 아직 하지 않았다.
+- 실사 기립 사진에 맞춰 v2에서 앞발 간격과 목·가슴·배의 변형을 조정했다. v3에서 앞다리 각도와 엉덩이 높이, 뒷발과 꼬리의 측면 윤곽을 수정했다. v4에서는 팔꿈치와 손목의 개별 이동을 없애고 가슴을 채웠다. 꼬리를 누르던 Plume 보조 뼈 3개도 제거했다. 이전 리그 폴더는 정리됐으며 v4의 Before 이미지는 v3 기준이다.
+- 이후 손목 정점을 연결하고 골반과 꼬리 움직임을 조정했으나 사용자 요청으로 해당 변경을 취소했다. **[손목 굴곡](../Models/Himalayan08-Rig-v4/After-Chest.png)과 [엉덩이 아래 접힘](../Models/Himalayan08-Rig-v4/After-Rear.png)은 남아 있다.** 취소한 보정을 다시 적용하지 않는다.
+- 복원 후 백업과 비교해 정점 11,700개의 좌표와 다섯 동작 209개 프레임의 뼈 28개 변환이 일치했다. [FBX](../Models/Himalayan08-Rig-v4/Marmot08.fbx)와 [GLB](../Models/Himalayan08-Rig-v4/Marmot08.glb)를 다시 내보내 Blender에서 Idle, Walk, Rise, Look, Lower를 확인했다. 비교 이미지와 영상도 갱신했다.
+- 저장소에 Unity 6.7 프로젝트가 있다. [에디터 버전](../ProjectSettings/ProjectVersion.txt)은 6000.7.0f1이다. 마멋의 Unity 실행 검증은 아직 하지 않았다.
+- **사용자 요청에 따라 수정할 때마다 새 파일이나 버전 폴더를 만들지 않고 기존 v4 파일에 반영한다.** 기립 자세 검토 중이며 보행 개선은 보류했다.
 
 리깅에는 4K 털결 텍스처를 사용했다. [실제 털 가닥이 있는 별도 Blender 파일](../Models/Himalayan08-Fur/Marmot08-Fur.blend)은 정적 렌더링용이다.
 
@@ -65,6 +69,6 @@
 | [초기 로우폴리 GLB](../Models/HimalayanMarmot.glb) | 삼각형 2,316개, 2K, 리깅 없음. 입가 갈색 보정 완료. |
 | [초기 4K 모델 폴더](../Models/Stylized/) | Marmot4K.blend, FBX, GLB 및 텍스처. 삼각형 13,814개, 본 16개, 재질 1개. 사용자가 외형을 거절한 버전이다. |
 
-초기 4K 모델은 Blender에서 FBX와 GLB 재임포트 및 기본 포즈 변형을 확인했다. [Unity 재질 설정 메모](../Models/Stylized/README.md)가 있으나 Unity 실행 검증은 하지 않았다. 애니메이션 클립과 충돌체는 없다. 다음 모델은 기존 파일과 구분해 저장한다.
+초기 4K 모델은 Blender에서 FBX와 GLB 재임포트 및 기본 포즈 변형을 확인했다. [Unity 재질 설정 메모](../Models/Stylized/README.md)가 있으나 Unity 실행 검증은 하지 않았다. 애니메이션 클립과 충돌체는 없다.
 
 다른 PC나 새 체크아웃에서 이어갈 경우 Models/Clay07 폴더와 시안 파일이 실제로 있는지 먼저 확인한다.
