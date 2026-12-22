@@ -1,15 +1,66 @@
 # 배부른 마멋 | 캐릭터 제작 인수인계
 
-2026-12-16 · Chubby-Marmot · 히말라야 마멋 플레이어 캐릭터
+2026-12-22 · Chubby-Marmot · 히말라야 마멋 플레이어 캐릭터 및 목장 주인 NPC
 
-## 2026-12-16 작업 및 최종 상태
+## 2026-12-22 작업 및 최종 상태
+
+플레이어 캐릭터는 08번 리그 v4가 기준이며, 목장 주인 NPC는 **4번 리그의 기본 행동 애니메이션 7종까지 제작 완료**했다. 현재 프로젝트 에디터 버전은 Unity 6.7.1(6000.7.1f1)이다. [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt)
+
+### 목장 주인 디자인 및 3D 모델
+
+- 사용자 스케치의 둥근 눈, 작은 동공, U자 코와 작은 입을 유지하고 약 3.5등신, 무광 클레이 질감, 히말라야 고산지대 의상으로 제작했다.
+- 일반 아저씨, 대머리, 살찐 아저씨, 살찐 대머리 중 **4번 살찐 대머리**를 선택했다. 눈썹은 없으며 회색 옆머리, 검은 콧수염, 붉은 허리띠와 방한화를 유지한다. 배가 옷 밖으로 드러나지 않게 한다. [4종 비교](../References/NPC-Concepts/Rancher-Variations.png)
+- 표정은 무표정, 의심, 놀람, 분노, 고함, 체념 6종이다. 분노와 고함은 동일한 사선 눈꺼풀과 붉어진 두피를 사용하고 입 모양으로 구분한다. 체념 시 눈물 한 방울을 표현한다. [최종 표정 시안](../References/NPC-Concepts/Rancher-04-Expressions-Shout.png)
+- 무표정 A포즈의 정면·후면·양측면을 Tripo HD v3.5에 입력했다. 모델 ID는 `01a29b4c-cdf5-78a3-8033-0c6dc4bf7e08`이다. 정적 원본은 삼각형 19,992개, 높이 1m, 재질 1개, 4K PBR 텍스처다. [사면도](../References/Rancher-04-APose/Turnaround.png) · [방향별 이미지](../References/Rancher-04-APose/) · [정적 Blender 원본](../Models/Rancher-04/Rancher04.blend) · [원본 렌더](../Models/Rancher-04/Preview.png)
+
+### 최종 NPC 리그 및 파일
+
+| 파일 | 용도 |
+| --- | --- |
+| [Rancher04-Rig.blend](../Models/Rancher-04-Rig/Rancher04-Rig.blend) | 편집 기준 파일. 현재 GiveUp 시작 프레임(405)에서 열린다. |
+| [Rancher04-Rig.fbx](../Models/Rancher-04-Rig/Rancher04-Rig.fbx) | 텍스처 내장, 뼈대 및 전체 애니메이션 시퀀스 |
+| [Rancher04-Rig.glb](../Models/Rancher-04-Rig/Rancher04-Rig.glb) | 전체 시퀀스, 표정 6종 및 전신 동작 7종의 개별 클립 |
+| [Rancher04-Expressions.mp4](../Models/Rancher-04-Rig/Rancher04-Expressions.mp4) | 최신 Run → GiveUp 시연 영상 |
+| [README.md](../Models/Rancher-04-Rig/README.md) | 재생 구간, 속도, 편집 방법 |
+| [build.py](../Models/Rancher-04-Rig/build.py) | 정적 원본에서 리그와 애니메이션을 재생성하는 스크립트. 실행하면 기존 리그 파일을 덮어쓴다. |
+
+- RancherRig는 뼈 22개를 사용한다. Expressions의 Shape Keys로 눈꺼풀, 동공, 입, 눈물과 Blink를 움직이며 Rancher04의 HalfGrip/Fist로 주먹을 쥔다. Flush의 Angry/Shout 키와 HeatRamp 텍스처로 홍조를 제어한다.
+- 사용자 피드백에 따라 측면에서 눈이 두 겹으로 보이던 현상을 수정했다. 원본 흰자 자국을 지우고 새 눈의 가장자리를 안쪽까지 연결했다. 사선 눈꺼풀과 6종 표정을 유지한다.
+- 분노 시 붉은색이 정수리에서 끊기던 부분을 보정해 뒷머리 두피까지 이어지게 했다. 회색 머리카락은 기존 색을 유지한다. 분노, 고함, 추격에 공통 적용했다.
+- 어깨 스키닝과 옷단 변형도 보정했다. 손가락 개별 뼈와 독립 의상 물리는 미구현이다.
+
+### 전신 애니메이션 7종
+
+24fps 기준이다. Blender의 장면 선택에서 동작을 확인한다. Idle, Walk, Run은 반복용이고 나머지는 단발성 동작이다.
+
+| 클립 | 길이 | Blender 재생 구간 | 추출 구간 | 동작 |
+| --- | --- | --- | --- | --- |
+| Idle | 3초 | 145–216 | 145–217 | 호흡, 눈 깜빡임, 주변 살피기 |
+| Walk | 1초 | 218–241 | 218–242 | 뒤뚱거리는 두 걸음 |
+| Run | 2/3초 | 243–258 | 243–259 | 붉어진 머리와 이 악문 표정으로 추격 |
+| Detect | 2초 | 260–308 | 260–308 | 의심하다가 양팔을 벌리고 펄쩍 뛰며 놀람 |
+| Angry | 약 2초 | 309–356 | 309–356 | 주먹을 쥐고 두 차례 몸을 떨며 분노 |
+| Shout | 약 2초 | 357–404 | 357–404 | 숨을 들이쉬고 상체를 약 40도 숙이며 고함 |
+| GiveUp | 약 3.5초 | 405–488 | 405–488 | 추격을 멈추고 두 번 헐떡인 뒤 홍조가 가라앉으며 체념 |
+
+GLB의 표정 클립은 `01_Neutral`, `02_Suspicious`, `03_Surprised`, `04_Angry`, `05_Shout`, `06_Resigned`이다. 전신 동작 `Angry`, `Shout`과 이름을 구분한다. FBX는 1–488프레임 전체 시퀀스로 내보냈으며 가져올 때 시작 프레임 오프셋을 확인한다.
+
+### 검증 결과 및 Unity에서 이어갈 작업
+
+- Blender 5.3.1에서 BLEND·FBX·GLB를 다시 열어 뼈대, 4K 재질, 표정 키 및 애니메이션을 확인했다. Idle·Walk·Run의 시작과 끝 자세가 일치하고 Walk의 발 접지, Detect의 점프와 착지, Angry·Shout의 발 고정을 검증했다. Detect → Angry, Angry → Shout, Run → GiveUp의 연결 자세도 수치로 확인했다.
+- Walk와 Run은 루트 이동이 없는 제자리 동작이다. 현재 키 1m에서 배속 1의 기준 이동 속도는 각각 0.264m/s, 0.72m/s이며 실제 NPC 크기와 재생 배속에 비례해 조정한다.
+- 다음 단계는 Unity 모델 가져오기, 재질 및 Blend Shape 확인, Avatar/Animator 구성, 상태 전환과 마멋 감지·추격·포기 AI 연결이다. 게임의 감지 거리, 추격 조건, 추격 종료 조건은 아직 확정되지 않았다. 기본 연출 흐름은 Detect → Angry → Shout → Run → GiveUp이며 실제 재생 조건은 기획과 맞춰 결정한다.
+- NPC의 Unity 적용 및 실행 검증, 고함 음성, 의상 물리는 미진행이다. 큰 보폭에서는 옷단 관통 여부도 확인해야 한다. 최신 미리보기에 등장하는 마멋과 배경은 시연용이며 NPC 파일에는 포함되지 않는다.
+- **사용자 요청에 따라 추가 수정은 기존 Models/Rancher-04-Rig의 파일에 반영한다. 새 버전 폴더나 중복 산출물을 만들지 않는다.** 원본 A포즈 모델은 보존한다.
+
+## 2026-12-16 마멋 작업 및 최종 상태
 
 **현재 기준은 마지막 손목·엉덩이 보정을 되돌린 [08번 리그 v4](../Models/Himalayan08-Rig-v4/README.md)다.** [Blender](../Models/Himalayan08-Rig-v4/Marmot08.blend)는 Rise 첫 프레임에서 열린다. 기립 자세는 Look 첫 프레임과 [전환 영상](../Models/Himalayan08-Rig-v4/Marmot08-Motion.mp4)에서 확인한다.
 
 - 실사 기립 사진에 맞춰 v2에서 앞발 간격과 목·가슴·배의 변형을 조정했다. v3에서 앞다리 각도와 엉덩이 높이, 뒷발과 꼬리의 측면 윤곽을 수정했다. v4에서는 팔꿈치와 손목의 개별 이동을 없애고 가슴을 채웠다. 꼬리를 누르던 Plume 보조 뼈 3개도 제거했다. 이전 리그 폴더는 정리됐으며 v4의 Before 이미지는 v3 기준이다.
 - 이후 손목 정점을 연결하고 골반과 꼬리 움직임을 조정했으나 사용자 요청으로 해당 변경을 취소했다. **[손목 굴곡](../Models/Himalayan08-Rig-v4/After-Chest.png)과 [엉덩이 아래 접힘](../Models/Himalayan08-Rig-v4/After-Rear.png)은 남아 있다.** 취소한 보정을 다시 적용하지 않는다.
 - 복원 후 백업과 비교해 정점 11,700개의 좌표와 다섯 동작 209개 프레임의 뼈 28개 변환이 일치했다. [FBX](../Models/Himalayan08-Rig-v4/Marmot08.fbx)와 [GLB](../Models/Himalayan08-Rig-v4/Marmot08.glb)를 다시 내보내 Blender에서 Idle, Walk, Rise, Look, Lower를 확인했다. 비교 이미지와 영상도 갱신했다.
-- 저장소에 Unity 6.7 프로젝트가 있다. [에디터 버전](../ProjectSettings/ProjectVersion.txt)은 6000.7.0f1이다. 마멋의 Unity 실행 검증은 아직 하지 않았다.
+- 당시 에디터 버전은 6000.7.0f1이었다. 마멋의 Unity 실행 검증은 아직 하지 않았다.
 - **사용자 요청에 따라 수정할 때마다 새 파일이나 버전 폴더를 만들지 않고 기존 v4 파일에 반영한다.** 기립 자세 검토 중이며 보행 개선은 보류했다.
 
 리깅에는 4K 털결 텍스처를 사용했다. [실제 털 가닥이 있는 별도 Blender 파일](../Models/Himalayan08-Fur/Marmot08-Fur.blend)은 정적 렌더링용이다.
