@@ -1,10 +1,48 @@
 # 배부른 마멋 | 캐릭터 제작 인수인계
 
-2026-12-22 · Chubby-Marmot · 히말라야 마멋 플레이어 캐릭터 및 목장 주인 NPC
+2026-12-22 · Chubby-Marmot · 히말라야 마멋, 목장 주인 04, 주민 10명
 
 ## 2026-12-22 작업 및 최종 상태
 
 플레이어 캐릭터는 08번 리그 v4가 기준이며, 목장 주인 NPC는 **Unity SampleScene에 4번 리그를 배치하고 Animator 행동 7종과 감지·추격·포기 AI를 연결**했다. 현재 프로젝트 에디터 버전은 Unity 6.7.1(6000.7.1f1)이다. [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt)
+
+**주민 10명은 전신 리깅, 표정 6종씩, 동작 7종씩을 완료했다.** 편집과 Unity 도입에는 [주민별 최종 파일 및 이동 속도표](../Models/Villagers-Animated/README.md)를 사용한다. 주민의 Unity 배치, Animator와 AI 연결은 아직 진행하지 않았다. [10명 동작 영상](../Models/Villagers-Animated/Villagers.mp4) · [표정 60종 비교](../Models/Villagers-Expressions/Expressions.png)
+
+### 주민 10명 제작 범위와 파일
+
+목장 주인 04의 둥근 눈, 작은 동공, 무광 클레이 질감과 고산지대 의상을 이어갔다. 사용자 요청에 따라 [추가 목장 주인 3명](../References/NPC-Concepts/Ranchers-New.png)은 시안까지만 남기고 이후 작업에서 제외했다. 기존 목장 주인 04는 계속 사용한다.
+
+- [주민 01–05 시안](../References/NPC-Concepts/Villagers-01-05.png) 순서대로 빵집 아주머니, 상점 주인, 약초 할머니, 목수, 찻집 주인이다.
+- [주민 06–10 시안](../References/NPC-Concepts/Villagers-06-10.png) 순서대로 우체부, 직조공, 당근 소년, 마멋 소녀, 음악가 할아버지다.
+
+| 단계 | 파일과 확인할 사항 |
+| --- | --- |
+| 사면도 | [Villagers-APose](../References/Villagers-APose/)에 주민별 빈손 A포즈를 저장했다. Turnaround.png와 Front·Back·Left·Right PNG가 있다. Left와 Right는 코가 향하는 화면 방향이다. |
+| 정적 모델 | [Tripo 모델 ID와 삼각형 수](../Models/Villagers/README.md) · [렌더](../Models/Villagers/Lineup.png). HD v3.5 사면도 입력으로 제작했다. 정적 모델당 삼각형 19,104–19,990개, 재질 1개, 4K PBR이다. 정면 축은 목장 주인과 맞췄고 아이도 높이 1m로 저장했다. |
+| 전신 리그 | [Villagers-Rig](../Models/Villagers-Rig/README.md) · [관절 테스트](../Models/Villagers-Rig/Lineup.png). VillagerRig는 RancherRig와 뼈 22개의 이름과 계층이 같다. 체형별로 관절과 가중치를 조정하고 소매 이음새를 보정했다. HalfGrip과 Fist는 양손에 함께 적용되며 기본값은 모두 0이다. |
+| 표정 리그 | [Villagers-Expressions](../Models/Villagers-Expressions/README.md). 원래 눈과 입의 흔적을 사본에서 보정했다. Expressions에 의심·놀람·분노·고함·체념과 Blink가 있다. 모두 0이면 무표정이다. Flush의 Angry·Shout과 주민별 HeatRamp.png가 홍조를 제어한다. |
+| 최종 애니메이션 | [Villagers-Animated](../Models/Villagers-Animated/). 주민별로 이름이 `-Animated`로 끝나는 BLEND가 편집 기준이고 FBX는 전체 시퀀스, GLB는 전체와 표정 6개, 전신 동작 7개를 합쳐 14개 클립이다. Blender는 Idle 시작인 145프레임에서 열린다. |
+
+### 주민 검증과 재작업
+
+- 목장 주인과 동일한 24fps 구간을 사용한다. 1–144프레임은 표정, 145–488프레임은 전신 동작이다. [추출 구간표](../Models/Villagers-Animated/README.md)에서 반복 끝 프레임을 확인한다. Blender에서 FBX를 다시 읽을 때 Animation Offset을 0으로 두면 표와 일치한다. 기본값 1이면 한 프레임씩 밀린다.
+- Blender 5.3.1에서 주민 최종 파일 30개를 다시 열었다. BLEND와 FBX에서 눈 감기·놀람·분노·고함·체념 및 주먹 키를 확인했고, BLEND에서 발 접지와 점프 높이를 검사했다. GLB에서 Idle·Walk·Run의 반복 경계와 Run 끝 → GiveUp 시작 자세가 일치했다. [발견](../Models/Villagers-Animated/Detect.png) · [추격](../Models/Villagers-Animated/Run.png) · [고함](../Models/Villagers-Animated/Shout.png) · [체념](../Models/Villagers-Animated/GiveUp.png)
+- 수정한 단계부터 전신 리그 → 표정 → 애니메이션 순으로 각 폴더의 `build.py`를 실행한다. 해당 단계의 기존 산출물을 덮어쓰므로 수동 편집분을 먼저 보존한다. 애니메이션만 수정할 때는 프로젝트 루트에서 아래 명령을 사용한다. 끝의 `-- 1 9`는 01번과 09번만 처리하는 예시다. 생략하면 10명 모두 처리한다.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+& $blender -b --factory-startup --python-exit-code 1 -P Models/Villagers-Animated/build.py -- 1 9
+& $blender -b --factory-startup --python-exit-code 1 -P Models/Villagers-Animated/verify.py -- 1 9
+```
+
+- 전체 미리보기는 [preview.py](../Models/Villagers-Animated/preview.py)를 같은 방식으로 실행한다. 인수 없이 실행하면 대표 이미지 4장, `-- movie`를 붙이면 MP4를 갱신한다.
+- Tripo 업로드 중 Windows에서 `curl.exe` 메모리 쓰기 오류가 반복됐다. 충돌 원인은 특정하지 못했다. .NET HttpClient로 전환해 업로드와 다운로드를 완료했다.
+
+### 주민을 Unity에 연결할 때
+
+1. 주민별 최종 FBX를 가져와 Generic Avatar, URP 재질, 표정 블렌드셰이프와 프리팹을 확인한다. FBX에서 금속성·거칠기 맵이 연결되지 않으면 [정적 모델 폴더](../Models/Villagers/)의 주민별 `MetallicRoughness.jpg`를 사용한다. 선형 데이터로 읽고 금속성은 B, 매끄러움은 1−G로 변환한다.
+2. 아이와 어른의 실제 배치 크기를 정하고, 제자리 Walk·Run은 주민별 기준 속도에 모델 배율과 재생 배속을 곱해 이동시킨다. 목장 주인 04의 Animator를 참고하되 주민별 행동과 추격 조건은 미정이다. Play 모드에서 발 미끄러짐, 옷단 관통, 표정·홍조 전환을 확인한다.
+3. 가방·모자·앞치마 등 착용 소품은 모델에 포함했다. 빵·주판·바구니·망치·주전자·편지·털실·당근·마멋 인형·악기는 아직 제작하지 않았다. 한 손 소품은 손 뼈에 연결하고 양손 소품은 반대 손을 IK로 맞추는 방식이 제안된 상태다.
 
 ### 목장 주인 디자인 및 3D 모델
 
@@ -13,7 +51,7 @@
 - 표정은 무표정, 의심, 놀람, 분노, 고함, 체념 6종이다. 분노와 고함은 동일한 사선 눈꺼풀과 붉어진 두피를 사용하고 입 모양으로 구분한다. 체념 시 눈물 한 방울을 표현한다. [최종 표정 시안](../References/NPC-Concepts/Rancher-04-Expressions-Shout.png)
 - 무표정 A포즈의 정면·후면·양측면을 Tripo HD v3.5에 입력했다. 모델 ID는 `01a29b4c-cdf5-78a3-8033-0c6dc4bf7e08`이다. 정적 원본은 삼각형 19,992개, 높이 1m, 재질 1개, 4K PBR 텍스처다. [사면도](../References/Rancher-04-APose/Turnaround.png) · [방향별 이미지](../References/Rancher-04-APose/) · [정적 Blender 원본](../Models/Rancher-04/Rancher04.blend) · [원본 렌더](../Models/Rancher-04/Preview.png)
 
-### 최종 NPC 리그 및 파일
+### 목장 주인 04 최종 리그 및 파일
 
 | 파일 | 용도 |
 | --- | --- |
@@ -99,7 +137,7 @@ GLB의 표정 클립은 `01_Neutral`, `02_Suspicious`, `03_Surprised`, `04_Angry
 
 - 서 있는 자세의 [좌측면](../References/Marmot-Concepts/07-Clay-Left.png) · [우측면](../References/Marmot-Concepts/07-Clay-Right.png) · [후면](../References/Marmot-Concepts/07-Clay-Back.png)
 - 실제 마멋의 [직립 사면도](../References/Himalayan-Marmot-4Views/turnaround.png) · [사족 자세 사면도](../References/Himalayan-Marmot-Quadruped/turnaround.png). 각 폴더에 방향별 PNG도 있다. 체형과 관절 위치를 참고한다.
-- 별도 [게임 기획서](배부른%20마멋%20기획.docx)가 있다. 이 문서는 캐릭터 제작 대화와 산출물을 정리한 기록이다.
+- 별도 [게임 기획서](배부른%20마멋%20기획서.docx)가 있다. 이 문서는 캐릭터 제작 대화와 산출물을 정리한 기록이다.
 
 ## 디자인에서 유지할 점
 
