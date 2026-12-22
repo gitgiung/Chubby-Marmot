@@ -4,7 +4,7 @@
 
 ## 2026-12-22 작업 및 최종 상태
 
-플레이어 캐릭터는 08번 리그 v4가 기준이며, 목장 주인 NPC는 **4번 리그의 기본 행동 애니메이션 7종까지 제작 완료**했다. 현재 프로젝트 에디터 버전은 Unity 6.7.1(6000.7.1f1)이다. [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt)
+플레이어 캐릭터는 08번 리그 v4가 기준이며, 목장 주인 NPC는 **Unity SampleScene에 4번 리그를 배치하고 Animator 행동 7종과 감지·추격·포기 AI를 연결**했다. 현재 프로젝트 에디터 버전은 Unity 6.7.1(6000.7.1f1)이다. [ProjectVersion.txt](../ProjectSettings/ProjectVersion.txt)
 
 ### 목장 주인 디자인 및 3D 모델
 
@@ -49,8 +49,12 @@ GLB의 표정 클립은 `01_Neutral`, `02_Suspicious`, `03_Surprised`, `04_Angry
 
 - Blender 5.3.1에서 BLEND·FBX·GLB를 다시 열어 뼈대, 4K 재질, 표정 키 및 애니메이션을 확인했다. Idle·Walk·Run의 시작과 끝 자세가 일치하고 Walk의 발 접지, Detect의 점프와 착지, Angry·Shout의 발 고정을 검증했다. Detect → Angry, Angry → Shout, Run → GiveUp의 연결 자세도 수치로 확인했다.
 - Walk와 Run은 루트 이동이 없는 제자리 동작이다. 현재 키 1m에서 배속 1의 기준 이동 속도는 각각 0.264m/s, 0.72m/s이며 실제 NPC 크기와 재생 배속에 비례해 조정한다.
-- 다음 단계는 Unity 모델 가져오기, 재질 및 Blend Shape 확인, Avatar/Animator 구성, 상태 전환과 마멋 감지·추격·포기 AI 연결이다. 게임의 감지 거리, 추격 조건, 추격 종료 조건은 아직 확정되지 않았다. 기본 연출 흐름은 Detect → Angry → Shout → Run → GiveUp이며 실제 재생 조건은 기획과 맞춰 결정한다.
-- NPC의 Unity 적용 및 실행 검증, 고함 음성, 의상 물리는 미진행이다. 큰 보폭에서는 옷단 관통 여부도 확인해야 한다. 최신 미리보기에 등장하는 마멋과 배경은 시연용이며 NPC 파일에는 포함되지 않는다.
+- [SampleScene](../Assets/Scenes/SampleScene.unity)에 [Rancher04 프리팹](../Assets/Rancher04/Rancher04.prefab)을 배치하고 마멋과 목장 주인이 함께 보이도록 카메라와 테스트용 초지를 설정했다. 프리팹에 Generic Avatar, URP 재질과 [Animator Controller](../Assets/Rancher04/Rancher04.controller)를 연결했다. 리그를 수정하면 [Unity용 FBX](../Assets/Rancher04/Rancher04.fbx)도 교체하고 기존 .meta와 클립 구간을 유지한다.
+- 기본 상태는 Idle이다. `Walk`(Bool)로 Idle과 Walk를 전환한다. 두 상태에서 `Detect`(Trigger)를 실행하면 Detect → Angry → Shout → Run으로 이어진다. Run은 반복하며 `GiveUp`(Trigger)을 받으면 GiveUp → Idle로 복귀한다. `Walk`가 켜져 있으면 다시 걷는다.
+- [RancherChase](../Assets/Rancher04/RancherChase.cs)의 Target에 씬의 Marmot08을 연결했다. 마멋은 08번 리그 v4의 Idle을 반복한다. 시작 시 정면 120°와 5m 안에 있는 마멋이 보이면 연출 후 추격한다. Inspector에서 수치를 조절할 수 있다.
+- 0.72m/s로 접근해 0.65m 앞에서 멈추거나, 7m 밖 또는 장애물 뒤로 사라진 채 1.25초가 지나거나, 달리기 8초가 지나면 포기한다. 재감지 대기 시간은 3초다. 범위 안에서 계속 보이는 마멋은 한 번 범위를 벗어나야 재감지한다.
+- 동일 버전의 프로젝트 사본에서 Unity Play 모드로 접근·복귀, 후방과 벽의 감지 차단, 재감지, 이동 표적 추적, 시야 상실과 시간 초과를 확인했다. 배치 실행 중 UnityEditor.Search.SearchDatabase 예외가 기록됐으나 행동 검사는 통과했다.
+- 현재는 평지 직선 이동이다. 장애물을 통과하지 않도록 앞을 검사하며 우회 경로 탐색은 없다. 캐릭터에 콜라이더를 추가하면 두 캐릭터의 레이어를 Obstacles에서 제외한다. 플레이어 조작, 고함 음성, 의상 물리는 미구현이다.
 - **사용자 요청에 따라 추가 수정은 기존 Models/Rancher-04-Rig의 파일에 반영한다. 새 버전 폴더나 중복 산출물을 만들지 않는다.** 원본 A포즈 모델은 보존한다.
 
 ## 2026-12-16 마멋 작업 및 최종 상태
@@ -60,7 +64,7 @@ GLB의 표정 클립은 `01_Neutral`, `02_Suspicious`, `03_Surprised`, `04_Angry
 - 실사 기립 사진에 맞춰 v2에서 앞발 간격과 목·가슴·배의 변형을 조정했다. v3에서 앞다리 각도와 엉덩이 높이, 뒷발과 꼬리의 측면 윤곽을 수정했다. v4에서는 팔꿈치와 손목의 개별 이동을 없애고 가슴을 채웠다. 꼬리를 누르던 Plume 보조 뼈 3개도 제거했다. 이전 리그 폴더는 정리됐으며 v4의 Before 이미지는 v3 기준이다.
 - 이후 손목 정점을 연결하고 골반과 꼬리 움직임을 조정했으나 사용자 요청으로 해당 변경을 취소했다. **[손목 굴곡](../Models/Himalayan08-Rig-v4/After-Chest.png)과 [엉덩이 아래 접힘](../Models/Himalayan08-Rig-v4/After-Rear.png)은 남아 있다.** 취소한 보정을 다시 적용하지 않는다.
 - 복원 후 백업과 비교해 정점 11,700개의 좌표와 다섯 동작 209개 프레임의 뼈 28개 변환이 일치했다. [FBX](../Models/Himalayan08-Rig-v4/Marmot08.fbx)와 [GLB](../Models/Himalayan08-Rig-v4/Marmot08.glb)를 다시 내보내 Blender에서 Idle, Walk, Rise, Look, Lower를 확인했다. 비교 이미지와 영상도 갱신했다.
-- 당시 에디터 버전은 6000.7.0f1이었다. 마멋의 Unity 실행 검증은 아직 하지 않았다.
+- 당시 에디터 버전은 6000.7.0f1이었다. 이후 Unity 6000.7.1f1에서 마멋의 Idle과 목장 주인의 추격 대상을 확인했다.
 - **사용자 요청에 따라 수정할 때마다 새 파일이나 버전 폴더를 만들지 않고 기존 v4 파일에 반영한다.** 기립 자세 검토 중이며 보행 개선은 보류했다.
 
 리깅에는 4K 털결 텍스처를 사용했다. [실제 털 가닥이 있는 별도 Blender 파일](../Models/Himalayan08-Fur/Marmot08-Fur.blend)은 정적 렌더링용이다.
