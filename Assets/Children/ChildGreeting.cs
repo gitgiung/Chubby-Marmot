@@ -17,12 +17,29 @@ public sealed class ChildGreeting : MonoBehaviour
     bool greeted;
     float unseenTime;
 
-    void Awake() => animator = GetComponent<Animator>();
+    NpcGaze gaze;
+    bool visible;
+
+    void Awake()
+    {
+        animator = GetComponent<Animator>();
+        gaze = new NpcGaze(transform);
+    }
+
+    void OnDisable() => gaze?.Restore();
+
+    void LateUpdate()
+    {
+        if (animator.isActiveAndEnabled)
+            gaze.Apply(visible ? target : null, targetHeight, eyeHeight);
+    }
 
     void Update()
     {
+        gaze.Restore();
         if (!animator.isActiveAndEnabled) return;
-        if (!CanSeeMarmot())
+        visible = CanSeeMarmot();
+        if (!visible)
         {
             unseenTime += Time.deltaTime;
             if (unseenTime >= resetDelay) greeted = false;

@@ -31,42 +31,63 @@ public sealed class RancherChase : MonoBehaviour
     Animator animator;
     Vector3 lastSeen;
     float lostTime, runTime, readyAt;
-    bool engaged, waitForExit;
+    bool engaged;
 
     public Transform Target
     {
         get => target;
-        set { if (target != value) waitForExit = false; target = value; }
+        set => target = value;
     }
 
-    void Awake() => animator = GetComponent<Animator>();
+    NpcGaze gaze;
+    bool watching;
+
+    void Awake()
+    {
+        animator = GetComponent<Animator>();
+        gaze = new NpcGaze(transform);
+    }
+
+    void OnDisable() => gaze?.Restore();
+
+    void LateUpdate()
+    {
+        if (animator.isActiveAndEnabled)
+            gaze.Apply(watching ? target : null, targetHeight, eyeHeight);
+    }
+
+    // Only an explicit gameplay event (such as witnessed theft) can start a chase.
+    public bool TryProvoke()
+    {
+        if (!isActiveAndEnabled || !animator.isActiveAndEnabled || engaged ||
+            !target || !target.gameObject.activeInHierarchy || Time.time < readyAt ||
+            animator.IsInTransition(0)) return false;
+        int state = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+        if (state != Idle && state != Walk) return false;
+
+        animator.SetBool(Walk, false);
+        animator.SetTrigger(Detect);
+        engaged = true;
+        runTime = lostTime = 0;
+        lastSeen = target.position;
+        return true;
+    }
 
     void Update()
     {
+        gaze.Restore();
         if (!animator.isActiveAndEnabled) return;
-        int state = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
         bool available = target && target.gameObject.activeInHierarchy;
         Vector3 offset = available ? target.position - transform.position : Vector3.zero;
         float distance = offset.magnitude;
-        if (!available || distance > detectionRange) waitForExit = false;
-
-        if (!engaged)
-        {
-            if (!available || waitForExit || Time.time < readyAt || distance > detectionRange ||
-                (state != Idle && state != Walk) || animator.IsInTransition(0)) return;
-
-            if (Vector3.Angle(transform.forward, Horizontal(offset)) > fieldOfView * 0.5f ||
-                !CanSeeTarget()) return;
-
-            animator.SetBool(Walk, false);
-            animator.SetTrigger(Detect);
-            engaged = true;
-            runTime = lostTime = 0;
-            lastSeen = target.position;
-        }
+        bool inRange = available && distance <= detectionRange;
+        bool inView = inRange && Vector3.Angle(transform.forward, Horizontal(offset)) <= fieldOfView * 0.5f;
+        bool visible = (inView || (engaged && available && distance <= Mathf.Max(detectionRange, loseRange)))
+            && CanSeeTarget();
+        watching = inView && visible;
+        if (!engaged) return;
 
         // After detection the rancher can turn to follow a target crossing behind him.
-        bool visible = available && distance <= Mathf.Max(detectionRange, loseRange) && CanSeeTarget();
         if (visible)
         {
             lastSeen = target.position;
@@ -80,7 +101,7 @@ public sealed class RancherChase : MonoBehaviour
                 Quaternion.LookRotation(direction), turnSpeed * Time.deltaTime);
 
         // The controller owns the length of Detect, Angry and Shout.
-        if (state != Run) return;
+        if (animator.GetCurrentAnimatorStateInfo(0).shortNameHash != Run) return;
         runTime += Time.deltaTime;
         float remaining = direction.magnitude - stopDistance;
         if (!available || (!visible && lostTime >= memorySeconds) ||
@@ -88,7 +109,6 @@ public sealed class RancherChase : MonoBehaviour
         {
             animator.SetTrigger(GiveUp);
             engaged = false;
-            waitForExit = visible && distance <= detectionRange;
             readyAt = Time.time + cooldown;
             return;
         }
@@ -116,7 +136,8 @@ internal sealed class RancherIdleImporter : UnityEditor.AssetPostprocessor
 
     void OnPostprocessAnimation(GameObject root, AnimationClip clip)
     {
-        if (assetPath != "Assets/Rancher04/Rancher04.fbx" || clip.name != "Idle") return;
+        if (clip.name != "Idle" || (assetPath != "Assets/Rancher04/Rancher04.fbx" &&
+            !assetPath.StartsWith("Assets/Villagers/", System.StringComparison.Ordinal))) return;
 
         var bindings = UnityEditor.AnimationUtility.GetCurveBindings(clip);
         var curves = new AnimationCurve[bindings.Length];

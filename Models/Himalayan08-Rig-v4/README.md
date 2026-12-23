@@ -39,3 +39,15 @@ Unity에서는 Generic 리그를 사용한다. FBX와 같은 폴더의 Marmot08-
 ```powershell
 & 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b Models/Himalayan08-Rig-v4/Marmot08.blend --python-exit-code 1 -P Models/Himalayan08-Rig-v4/jump.py -- preview
 ```
+
+## 달리기
+
+[반복 영상](Marmot08-Run.mp4) · [뒷발 지지](Run1.png) · [몸 펴기](Run5.png) · [앞발 지지](Run9.png) · [발 모으기](Run13.png)
+
+[run.py](run.py)는 기존 v4 뼈로 제자리 달리기를 만든다. 60fps의 1–17프레임을 반복하며 마지막 자세는 첫 자세와 같다. 발이 땅에 닿을 때의 속도는 Unity 배율 0.67과 달리기 속도 3.6m/s를 기준으로 맞췄다. 이동하면서 왼쪽 또는 오른쪽 Shift를 누르거나 게임패드 왼쪽 스틱을 누르면 달린다.
+
+프로젝트 루트에서 아래 명령을 실행한 뒤 Assets/Marmot08/Marmot08-Run.fbx만 교체한다. 기존 .meta는 유지한다.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b Models/Himalayan08-Rig-v4/Marmot08.blend --python-exit-code 1 -P Models/Himalayan08-Rig-v4/run.py -- preview
+```

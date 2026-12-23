@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Weaver
+  m_Controller: {fileID: 9100000, guid: e372de39eb739104a89b409f00f91832, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -2009828468389169248, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: 3081569254879404070, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: -126483682680861218, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: 8441423196436651460, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: 439838522528511128, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: 4030318004464864494, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: -8819949029989422187, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: -2650859488504086162, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: -6489771018438876303, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: -4754027322926421112, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: 9059823282384480467, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: 6286090544124716648, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}
+  - m_OriginalClip: {fileID: 6285392031199187385, guid: a93e8c0a1926a164699238752eeecbe6, type: 3}
+    m_OverrideClip: {fileID: 124249509983390939, guid: 817dfb5f8be0f2949b17ecab10b44bf1, type: 3}

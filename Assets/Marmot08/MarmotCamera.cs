@@ -10,6 +10,7 @@ public sealed class MarmotCamera : MonoBehaviour
     [SerializeField, Min(0.5f)] float maxDistance = 7f;
     [SerializeField, Min(0)] float zoomStep = 0.4f;
     [SerializeField] float focusHeight = 0.38f;
+    [SerializeField, Min(0)] float scoutLift = 0.3f;
     [SerializeField, Min(0)] float mouseSensitivity = 0.16f;
     [SerializeField, Min(0)] float stickSpeed = 130f;
     InputAction look, scroll;
@@ -17,6 +18,8 @@ public sealed class MarmotCamera : MonoBehaviour
     float yaw, pitch;
     Vector3 focus;
     bool mouseLook;
+    public bool MouseLookActive => mouseLook && isActiveAndEnabled;
+    public float ScoutAmount { get; set; }
 
     void OnEnable()
     {
@@ -70,7 +73,9 @@ public sealed class MarmotCamera : MonoBehaviour
         yaw += delta.x;
         pitch = Mathf.Clamp(pitch - delta.y, 5f, 70f);
         Quaternion rotation = Quaternion.Euler(pitch, yaw, 0);
-        Vector3 desired = target.position + Vector3.up * focusHeight;
+        // Keep the paws in frame even at the closest zoom.
+        float lift = Mathf.Min(scoutLift, zoomDistance * 0.15f) * ScoutAmount;
+        Vector3 desired = target.position + Vector3.up * (focusHeight + lift);
         focus = (desired - focus).sqrMagnitude > 9f ? desired :
             Vector3.Lerp(focus, desired, 1f - Mathf.Exp(-14f * Time.deltaTime));
 

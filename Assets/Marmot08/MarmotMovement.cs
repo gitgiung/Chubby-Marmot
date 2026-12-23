@@ -7,18 +7,30 @@ public sealed class MarmotMovement : MonoBehaviour
 {
     [SerializeField] Transform view;
     [SerializeField, Min(0)] float speed = 2.2f;
+    [SerializeField, Min(0)] float runSpeed = 3.6f;
     [SerializeField, Min(0)] float turnSpeed = 720f;
     [SerializeField, Min(0)] float jumpHeight = 0.7f;
     [SerializeField, Min(0.1f)] float gravity = 15f;
+    [SerializeField, Min(0.5f)] float idleLookDelay = 4f;
 
     static readonly int Moving = Animator.StringToHash("Moving");
+    static readonly int Running = Animator.StringToHash("Running");
+    static readonly int Run = Animator.StringToHash("Base Layer.Run");
     static readonly int Jump = Animator.StringToHash("Base Layer.Jump");
     static readonly int Land = Animator.StringToHash("Base Layer.Land");
     static readonly int JumpPhase = Animator.StringToHash("JumpPhase");
+    static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
+    static readonly int Walk = Animator.StringToHash("Base Layer.Walk");
+    static readonly int Rise = Animator.StringToHash("Base Layer.Rise");
+    static readonly int Look = Animator.StringToHash("Base Layer.Look");
+    static readonly int Lower = Animator.StringToHash("Base Layer.Lower");
+    MarmotCamera orbit;
+    float idleTime;
+    bool manualScout;
     bool airborne;
     CharacterController motor;
     Animator animator;
-    InputAction move, jump;
+    InputAction move, jump, scout, sprint;
     Vector3 spawn;
     float verticalSpeed;
     float jumpUntil = -1f;
@@ -29,7 +41,10 @@ public sealed class MarmotMovement : MonoBehaviour
         animator = GetComponent<Animator>();
         spawn = transform.position;
         move = InputSystem.actions.FindAction("Player/Move", true);
+        sprint = InputSystem.actions.FindAction("Player/Sprint", true);
         jump = InputSystem.actions.FindAction("Player/Jump", true);
+        scout = InputSystem.actions.FindAction("UI/RightClick", true);
+        orbit = view.GetComponent<MarmotCamera>();
     }
 
     void Update()
@@ -57,9 +72,14 @@ public sealed class MarmotMovement : MonoBehaviour
 
         float rise = (verticalSpeed - gravity * dt * 0.5f) * dt;
         verticalSpeed -= gravity * dt;
-        var flags = motor.Move(speed * dt * direction + Vector3.up * rise);
+        bool sprinting = sprint.IsPressed();
+        float moveSpeed = sprinting ? runSpeed : speed;
+        var flags = motor.Move(moveSpeed * dt * direction + Vector3.up * rise);
         if ((flags & CollisionFlags.Above) != 0) verticalSpeed = Mathf.Min(0, verticalSpeed);
-        animator.SetBool(Moving, motor.isGrounded && direction.sqrMagnitude > 0.001f);
+        bool moving = motor.isGrounded && direction.sqrMagnitude > 0.001f;
+        animator.SetBool(Moving, moving);
+        animator.SetBool(Running, moving && sprinting);
+        UpdateScouting(moving, sprinting, dt);
 
         // Sample the in-place pose by vertical speed. The motor owns all travel.
         if (!motor.isGrounded)
@@ -85,5 +105,49 @@ public sealed class MarmotMovement : MonoBehaviour
             verticalSpeed = 0;
             jumpUntil = -1f;
         }
+    }
+
+    void UpdateScouting(bool moving, bool sprinting, float dt)
+    {
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        int id = state.fullPathHash;
+        bool standing = id == Rise || id == Look || id == Lower;
+        bool available = motor.isGrounded && !moving && !airborne;
+        bool held = available && orbit && orbit.MouseLookActive && scout.IsPressed();
+        bool released = manualScout && !held;
+        manualScout = held;
+        idleTime = available && id == Idle && !held ? idleTime + dt : 0f;
+
+        if (orbit)
+        {
+            float goal = held && (standing || id == Idle) ? 1f : 0f;
+            orbit.ScoutAmount = Mathf.MoveTowards(orbit.ScoutAmount, goal,
+                dt * (available ? 1.2f : 6f));
+        }
+
+        if (!available)
+        {
+            if (moving && standing) animator.CrossFadeInFixedTime(sprinting ? Run : Walk, 0.1f, 0, 0f);
+            return;
+        }
+
+        if (id == Idle && (held || idleTime >= idleLookDelay))
+        {
+            idleTime = 0;
+            animator.CrossFadeInFixedTime(Rise, 0.06f, 0, 0f);
+        }
+        else if ((id == Rise && released) || (id == Lower && held))
+        {
+            // Mirror partial poses, but never start beyond the 0.96 exit time.
+            float offset = 1f - Mathf.Clamp01(state.normalizedTime);
+            int next = id == Rise ? Lower : Rise;
+            if (offset > 0.85f)
+                animator.CrossFadeInFixedTime(id == Rise ? Idle : Look, 0.08f, 0, 0f);
+            else
+                animator.CrossFade(next, 0.04f, 0, offset);
+        }
+        else if (id == Look && !held && (released || state.normalizedTime >= 1f))
+            animator.CrossFadeInFixedTime(Lower, 0.12f, 0, 0f);
     }
 }
