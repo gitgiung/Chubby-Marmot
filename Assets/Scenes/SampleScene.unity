@@ -173,7 +173,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8353793775778681446, guid: 168a12ab6a3d3384f9a336aea6959057, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -328,11 +328,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6b8f2df4e98b03740bbc5de1fe4befb8, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarmotCamera
   target: {fileID: 641227707}
   distance: 3.4
+  minDistance: 1.2
+  maxDistance: 7
+  zoomStep: 0.4
   focusHeight: 0.38
+  scoutLift: 0.3
   mouseSensitivity: 0.16
   stickSpeed: 130
 --- !u!1 &410087039
@@ -532,11 +536,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3139010172216499947, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
-      value:
+      value: 
       objectReference: {fileID: 2100000, guid: 8e405f71b4a1dea4b8178d9caef1ff94, type: 2}
     - target: {fileID: 5866666021909216657, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
       propertyPath: m_Controller
-      value:
+      value: 
       objectReference: {fileID: 9100000, guid: 973f7566ce295084dae518d61ff4cc85, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -569,13 +573,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 332635e6a0f28ee4cbabeefde488388b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MarmotMovement
   view: {fileID: 330585546}
   speed: 2.2
+  runSpeed: 3.6
   turnSpeed: 720
   jumpHeight: 0.7
   gravity: 15
+  idleLookDelay: 4
 --- !u!143 &641227710
 CharacterController:
   m_ObjectHideFlags: 0
@@ -776,7 +782,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3846582076405897347, guid: 98a409334d4dc6c459818828c29d598f, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 8566282608944155561, guid: 98a409334d4dc6c459818828c29d598f, type: 3}
       propertyPath: m_Name
@@ -837,12 +843,8 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3408959692098479677, guid: 5a4ec3d845bd73b4091a22088e26daff, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
-    - target: {fileID: 4139690129460387782, guid: 5a4ec3d845bd73b4091a22088e26daff, type: 3}
-      propertyPath: m_CullingMode
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 7266802387793272582, guid: 5a4ec3d845bd73b4091a22088e26daff, type: 3}
       propertyPath: m_Name
       value: MarmotGirl
@@ -902,7 +904,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 222850985213085552, guid: 45a8e3ae62bda8340a231813d32615a0, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 4015768360467076608, guid: 45a8e3ae62bda8340a231813d32615a0, type: 3}
       propertyPath: m_Name
@@ -946,10 +948,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4391344578558741690, guid: 45a8e3ae62bda8340a231813d32615a0, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7642921328209106624, guid: 45a8e3ae62bda8340a231813d32615a0, type: 3}
-      propertyPath: m_CullingMode
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
@@ -1011,7 +1009,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5651283481494664321, guid: 5ca35c8a2bbc8194e9e7e6d39ac5abd6, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1028,7 +1026,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 305549302027985860, guid: 8640b1f5988a4e74ab16df017e827bd0, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 3513389794050821371, guid: 8640b1f5988a4e74ab16df017e827bd0, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1089,7 +1087,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3540837039670958110, guid: 4f77dc57f9d4f5645bbee8d2db3d9a46, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 4793921572396552010, guid: 4f77dc57f9d4f5645bbee8d2db3d9a46, type: 3}
       propertyPath: m_Name
@@ -1150,7 +1148,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3650117992091471466, guid: aff1a8caa5b549e4a84ef162e93acb83, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 8220842822239511519, guid: aff1a8caa5b549e4a84ef162e93acb83, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1211,7 +1209,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3858652294500800728, guid: 294217ab20752974581a302b6c5c8baa, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     - target: {fileID: 4650000999787508443, guid: 294217ab20752974581a302b6c5c8baa, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1316,7 +1314,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2436607959561231946, guid: 00d76c9ae060cc749b69f014cc298b5a, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1377,7 +1375,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6637165733520893350, guid: 6fa957eb087af6b42abfd03707e13090, type: 3}
       propertyPath: target
-      value:
+      value: 
       objectReference: {fileID: 641227707}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

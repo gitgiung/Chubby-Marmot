@@ -12,6 +12,9 @@ public sealed class MarmotMovement : MonoBehaviour
     [SerializeField, Min(0)] float jumpHeight = 0.7f;
     [SerializeField, Min(0.1f)] float gravity = 15f;
     [SerializeField, Min(0.5f)] float idleLookDelay = 4f;
+    [SerializeField, Min(0)] float climbSpeed = 1.2f;
+    [Tooltip("how hard it pushes doors; lower = the door gives way more slowly")]
+    [SerializeField, Range(0.05f, 1)] float push = 0.2f;
 
     static readonly int Moving = Animator.StringToHash("Moving");
     static readonly int Running = Animator.StringToHash("Running");
@@ -34,6 +37,12 @@ public sealed class MarmotMovement : MonoBehaviour
     Vector3 spawn;
     float verticalSpeed;
     float jumpUntil = -1f;
+    bool grounded;
+    Vector3 walk;
+    float ladderFrom; // no holding on before this time, so a jump gets off the ladder
+    static readonly Collider[] near = new Collider[16];
+    Rigidbody pushed;
+    Vector3 pushPoint, pushDirection;
 
     void Awake()
     {
@@ -54,19 +63,26 @@ public sealed class MarmotMovement : MonoBehaviour
         Vector2 input = Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
         Vector3 direction = Quaternion.Euler(0, view.eulerAngles.y, 0) *
             new Vector3(input.x, 0, input.y);
+        Ladder ladder = FindLadder();
+        // Walking away from its foot is plain walking (leaning ladders also count as ground, so the height decides).
+        if (ladder && grounded && transform.position.y < ladder.Bottom + 0.5f &&
+            Vector3.Dot(direction, ladder.transform.forward) < 0.5f) ladder = null;
+        Vector3 facing = ladder ? Vector3.ProjectOnPlane(ladder.transform.forward, Vector3.up) : direction;
         // The imported Marmot08 faces local -X.
-        if (direction.sqrMagnitude > 0.001f)
+        if (facing.sqrMagnitude > 0.001f)
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
-                Quaternion.LookRotation(direction) * Quaternion.Euler(0, 90, 0), turnSpeed * dt);
+                Quaternion.LookRotation(facing) * Quaternion.Euler(0, 90, 0), turnSpeed * dt);
 
         if (jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
-        if (motor.isGrounded)
+        if (grounded || ladder)
         {
             verticalSpeed = -1f;
             if (Time.time <= jumpUntil)
             {
                 verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
                 jumpUntil = -1f;
+                ladder = null;
+                ladderFrom = Time.time + 0.4f;
             }
         }
 
@@ -74,15 +90,36 @@ public sealed class MarmotMovement : MonoBehaviour
         verticalSpeed -= gravity * dt;
         bool sprinting = sprint.IsPressed();
         float moveSpeed = sprinting ? runSpeed : speed;
-        var flags = motor.Move(moveSpeed * dt * direction + Vector3.up * rise);
+        walk = moveSpeed * direction;
+        if (ladder)
+        {
+            // Towards the ladder is up, away is down, sideways is sideways. Without input it holds on.
+            Vector3 climb = climbSpeed * (ladder.transform.up * Vector3.Dot(direction, facing.normalized) +
+                ladder.transform.right * Vector3.Dot(direction, ladder.transform.right));
+            walk = Vector3.ProjectOnPlane(climb, Vector3.up);
+            rise = climb.y * dt;
+            verticalSpeed = 0;
+        }
+        // An open door pressed against the marmot lifts it a little every frame, up to the top of the door.
+        // So it may only go up as far as a jump or real ground takes it, and a door is not ground.
+        float highest = transform.position.y + Mathf.Max(0, rise);
+        var flags = motor.Move(walk * dt + Vector3.up * rise);
+        if (transform.position.y > highest + 0.001f &&
+            transform.position.y > (highest = Mathf.Max(highest, GroundHeight())) + 0.001f)
+        {
+            motor.enabled = false; // a CharacterController overrides position changes while enabled
+            transform.position = new Vector3(transform.position.x, highest, transform.position.z);
+            motor.enabled = true; // this clears isGrounded, so grounded keeps its last value
+        }
+        else grounded = motor.isGrounded;
         if ((flags & CollisionFlags.Above) != 0) verticalSpeed = Mathf.Min(0, verticalSpeed);
-        bool moving = motor.isGrounded && direction.sqrMagnitude > 0.001f;
+        bool moving = (grounded || ladder) && direction.sqrMagnitude > 0.001f;
         animator.SetBool(Moving, moving);
         animator.SetBool(Running, moving && sprinting);
         UpdateScouting(moving, sprinting, dt);
 
         // Sample the in-place pose by vertical speed. The motor owns all travel.
-        if (!motor.isGrounded)
+        if (!grounded && !ladder)
         {
             float launchSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
             float phase = 0.5f - 0.5f * verticalSpeed / Mathf.Max(launchSpeed, 0.01f);
@@ -107,13 +144,55 @@ public sealed class MarmotMovement : MonoBehaviour
         }
     }
 
+    Ladder FindLadder()
+    {
+        if (Time.time < ladderFrom) return null;
+        float radius = motor.radius * transform.lossyScale.y;
+        Vector3 foot = transform.TransformPoint(motor.center) + Vector3.down * (motor.height * transform.lossyScale.y * 0.5f - radius);
+        int count = Physics.OverlapSphereNonAlloc(foot, radius + 0.1f, near, Physics.IgnoreRaycastLayer);
+        for (int i = 0; i < count; i++)
+            if (near[i].TryGetComponent(out Ladder ladder) && ladder.Holds(foot, radius)) return ladder;
+        return null;
+    }
+
+    // How high the feet stand on whatever is below, doors not counted.
+    float GroundHeight()
+    {
+        float ground = float.NegativeInfinity;
+        float radius = motor.radius * transform.lossyScale.y - 0.01f; // slimmer, so walls beside it do not count
+        Vector3 middle = transform.TransformPoint(motor.center);
+        foreach (var hit in Physics.SphereCastAll(middle, radius, Vector3.down, motor.height, ~0, QueryTriggerInteraction.Ignore))
+            if (hit.distance > 0 && hit.collider != motor && !hit.collider.TryGetComponent(out PhysicsDoor _))
+                ground = Mathf.Max(ground, middle.y - hit.distance - radius + motor.skinWidth + 0.01f);
+        return ground;
+    }
+
+    // A CharacterController does not push Rigidbodies by itself, so it pushes what it walks into (PhysicsDoor).
+    void OnControllerColliderHit(ControllerColliderHit hit)
+    {
+        Vector3 into = Vector3.ProjectOnPlane(-hit.normal, Vector3.up);
+        if (!hit.rigidbody || hit.rigidbody.isKinematic || into.sqrMagnitude < 0.01f) return;
+        pushed = hit.rigidbody;
+        pushPoint = hit.point;
+        pushDirection = into.normalized;
+    }
+
+    // Once per physics step, not per frame, so the push is the same at every frame rate.
+    void FixedUpdate()
+    {
+        if (!pushed) return;
+        float missing = Vector3.Dot(walk - pushed.GetPointVelocity(pushPoint), pushDirection);
+        if (missing > 0) pushed.AddForceAtPosition(pushDirection * missing * push * pushed.mass, pushPoint, ForceMode.Impulse);
+        pushed = null;
+    }
+
     void UpdateScouting(bool moving, bool sprinting, float dt)
     {
         var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
             : animator.GetCurrentAnimatorStateInfo(0);
         int id = state.fullPathHash;
         bool standing = id == Rise || id == Look || id == Lower;
-        bool available = motor.isGrounded && !moving && !airborne;
+        bool available = grounded && !moving && !airborne;
         bool held = available && orbit && orbit.MouseLookActive && scout.IsPressed();
         bool released = manualScout && !held;
         manualScout = held;
