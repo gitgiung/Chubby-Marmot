@@ -1,4 +1,5 @@
-// Import settings for the village building FBX under Assets/Resource/Building (Blender, FBX_SCALE_UNITS export):
+// Import settings for the village building FBX (Blender, FBX_SCALE_UNITS export), wherever they are in the project:
+// a building is any <name>.fbx with a <name>_Textures folder beside it.
 // 1 Blender m = 1 unit, axis conversion baked (object roots still keep a 90 degree X rotation), materials from the FBX,
 // *_N textures as normal maps, big textures keep their size, MAT_Glass* transparent.
 using System.IO;
@@ -8,15 +9,25 @@ using UnityEngine;
 
 class VillageImport : AssetPostprocessor
 {
-    const string Folder = "Assets/Resource/Building/";
+    const string Suffix = "_Textures";
+    static string TexDir(string fbx) => fbx.Substring(0, fbx.Length - 4) + Suffix;
+    bool IsBuilding => assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase) && Directory.Exists(TexDir(assetPath));
+    bool IsBuildingTexture
+    {
+        get
+        {
+            string dir = Path.GetDirectoryName(assetPath).Replace('\\', '/');
+            return dir.EndsWith(Suffix) && File.Exists(dir.Substring(0, dir.Length - Suffix.Length) + ".fbx");
+        }
+    }
     public override uint GetVersion() => 5;
     public override int GetPostprocessOrder() => 100; // after the URP material description preprocessor
 
     // the URP preprocessor leaves the maps empty (it cannot find the embedded files); bind them from <fbx>_Textures/ by file name
     void OnPreprocessMaterialDescription(MaterialDescription d, Material m, AnimationClip[] clips)
     {
-        if (!assetPath.StartsWith(Folder)) return;
-        string dir = assetPath.Substring(0, assetPath.Length - 4) + "_Textures/";
+        if (!IsBuilding) return;
+        string dir = TexDir(assetPath) + "/";
         foreach (var (key, prop) in new[] { ("DiffuseColor", "_BaseMap"), ("NormalMap", "_BumpMap"), ("Bump", "_BumpMap") })
         {
             if (!d.TryGetProperty(key, out TexturePropertyDescription t)) continue;
@@ -42,7 +53,7 @@ class VillageImport : AssetPostprocessor
 
     void OnPreprocessModel()
     {
-        if (!assetPath.StartsWith(Folder)) return;
+        if (!IsBuilding) return;
         var m = (ModelImporter)assetImporter;
         m.useFileScale = true; m.globalScale = 1f; m.bakeAxisConversion = true;
         m.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
@@ -52,7 +63,7 @@ class VillageImport : AssetPostprocessor
 
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith(Folder)) return;
+        if (!IsBuildingTexture) return;
         var t = (TextureImporter)assetImporter;
         string n = System.IO.Path.GetFileNameWithoutExtension(assetPath);
         if (n.EndsWith("_N") || n.EndsWith("_Normal")) t.textureType = TextureImporterType.NormalMap;
@@ -64,7 +75,7 @@ class VillageImport : AssetPostprocessor
 
     void OnPostprocessMaterial(Material mat)
     {
-        if (!assetPath.StartsWith(Folder) || !mat.name.Contains("Glass")) return;
+        if (!IsBuilding || !mat.name.Contains("Glass")) return;
         mat.SetFloat("_Surface", 1); mat.SetFloat("_Blend", 0);
         mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
         mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
