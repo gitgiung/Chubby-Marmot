@@ -10,7 +10,7 @@ using UnityEngine;
 class VillageImport : AssetPostprocessor
 {
     const string Suffix = "_Textures";
-    static string TexDir(string fbx) => fbx.Substring(0, fbx.Length - 4) + Suffix;
+    internal static string TexDir(string fbx) => fbx.Substring(0, fbx.Length - 4) + Suffix;
     bool IsBuilding => assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase) && Directory.Exists(TexDir(assetPath));
     bool IsBuildingTexture
     {
@@ -83,5 +83,15 @@ class VillageImport : AssetPostprocessor
         mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
         mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         if (mat.HasProperty("_BaseColor")) { var c = mat.GetColor("_BaseColor"); c.a = 0.3f; mat.SetColor("_BaseColor", c); }
+    }
+}
+
+// Doors get Assets/Script/PhysicsDoor.cs, so they open by physics in every scene that uses the FBX.
+// A class of its own: raising VillageImport's version would also reimport every texture.
+class DoorImport : AssetPostprocessor
+{
+    void OnPostprocessModel(GameObject root)
+    {
+        if (Path.GetFileName(assetPath).Contains("Door") && Directory.Exists(VillageImport.TexDir(assetPath))) root.AddComponent<PhysicsDoor>();
     }
 }
