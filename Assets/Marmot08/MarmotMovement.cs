@@ -13,6 +13,12 @@ public sealed class MarmotMovement : MonoBehaviour
     [SerializeField, Min(0.1f)] float gravity = 15f;
     [SerializeField, Min(0.5f)] float idleLookDelay = 4f;
 
+    [SerializeField, Min(.1f)] float pickupReach = .76f;
+    static readonly int HoldFood = Animator.StringToHash("Base Layer.HoldFood");
+    FoodCarry carry;
+    public FoodPickup HeldFood => carry?.Held;
+    public FoodPickup NearbyFood => carry?.Focus;
+
     static readonly int Moving = Animator.StringToHash("Moving");
     static readonly int Running = Animator.StringToHash("Running");
     static readonly int Run = Animator.StringToHash("Base Layer.Run");
@@ -39,6 +45,9 @@ public sealed class MarmotMovement : MonoBehaviour
     {
         motor = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+        // Carry anchors must be evaluated even if the body is outside the camera frustum.
+        animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+        carry = new FoodCarry(transform);
         spawn = transform.position;
         move = InputSystem.actions.FindAction("Player/Move", true);
         sprint = InputSystem.actions.FindAction("Player/Sprint", true);
@@ -79,6 +88,9 @@ public sealed class MarmotMovement : MonoBehaviour
         bool moving = motor.isGrounded && direction.sqrMagnitude > 0.001f;
         animator.SetBool(Moving, moving);
         animator.SetBool(Running, moving && sprinting);
+        bool wasCarrying = HeldFood;
+        carry.Update(motor.isGrounded, pickupReach);
+        if (wasCarrying && !HeldFood) manualScout = true;
         UpdateScouting(moving, sprinting, dt);
 
         // Sample the in-place pose by vertical speed. The motor owns all travel.
@@ -107,14 +119,24 @@ public sealed class MarmotMovement : MonoBehaviour
         }
     }
 
+    void OnDisable() => carry?.ClearFocus();
+
+    void LateUpdate()
+    {
+        if (!HeldFood) return;
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        carry.LateUpdate(state.fullPathHash == HoldFood);
+    }
+
     void UpdateScouting(bool moving, bool sprinting, float dt)
     {
         var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
             : animator.GetCurrentAnimatorStateInfo(0);
         int id = state.fullPathHash;
-        bool standing = id == Rise || id == Look || id == Lower;
+        bool standing = id == Rise || id == Look || id == Lower || id == HoldFood;
         bool available = motor.isGrounded && !moving && !airborne;
-        bool held = available && orbit && orbit.MouseLookActive && scout.IsPressed();
+        bool held = available && !HeldFood && orbit && orbit.MouseLookActive && scout.IsPressed();
         bool released = manualScout && !held;
         manualScout = held;
         idleTime = available && id == Idle && !held ? idleTime + dt : 0f;
@@ -132,6 +154,20 @@ public sealed class MarmotMovement : MonoBehaviour
             return;
         }
 
+        if (HeldFood)
+        {
+            idleTime = 0;
+            if ((id == Rise && state.normalizedTime >= .75f) || id == Look)
+                animator.CrossFadeInFixedTime(HoldFood, .2f, 0, 0f);
+            else if (id != HoldFood && id != Rise && id != Land)
+                animator.CrossFadeInFixedTime(Rise, .1f, 0, 0f);
+            return;
+        }
+        if (id == HoldFood)
+        {
+            animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
+            return;
+        }
         if (id == Idle && (held || idleTime >= idleLookDelay))
         {
             idleTime = 0;
