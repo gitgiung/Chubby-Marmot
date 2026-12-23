@@ -128,7 +128,7 @@ MonoBehaviour:
   targetHeight: 0.16
   obstacles:
     serializedVersion: 2
-    m_Bits: 4294967291
+    m_Bits: 51
   speed: 0.72
   turnSpeed: 240
   stopDistance: 0.65
