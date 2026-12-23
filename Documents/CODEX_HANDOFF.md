@@ -1,6 +1,56 @@
-# 배부른 마멋 | 캐릭터 제작 인수인계
+# 배부른 마멋 | 캐릭터와 플레이 인수인계
 
-2026-12-22 · Chubby-Marmot · 히말라야 마멋, 목장 주인 04, 주민 10명
+2026-12-23 · Chubby-Marmot · Unity 6000.7.1f1 · URP · Input System
+
+## 2026-12-23 음식 6종과 플레이어 운반
+
+**실제 플레이는 [SampleScene](../Assets/Scenes/SampleScene.unity)에서 시작한다.** 마멋 앞의 `Food Pickups`에 음식 6종이 있다. 사용자는 먼저 음식을 훔쳐 도망가는 플레이를 원했다. 현재 **E는 줍기와 내려놓기**에 사용한다. 먹기 애니메이션은 별도 시연용으로 완성했으며, 실제 플레이어의 섭취·포만도·엔딩에는 아직 연결하지 않았다.
+
+### 씬과 확인 순서
+
+| 씬 | 용도 |
+| --- | --- |
+| [SampleScene](../Assets/Scenes/SampleScene.unity) | 빌드 설정에 등록된 기본 씬. 플레이어 조작과 음식 운반을 여기서 확인한다. [운반 영상](../References/Marmot-Pickup.mp4) |
+| [FoodPreview](../Assets/Scenes/FoodPreview.unity) | 마멋 앞에 6종을 반원으로 배치한 크기·색감 비교용 씬. [기본 시점](../References/FoodGlowDefault.png) · [확대 시점](../References/FoodGlowClose.png) |
+| [FoodEating](../Assets/Scenes/FoodEating.unity) | 여섯 마멋이 각자 음식을 세 번 베어 먹는 동작을 반복한다. [6종 비교 영상](../References/Marmot-FoodEating.mp4) |
+| [CarrotEating](../Assets/Scenes/CarrotEating.unity) | 당근 동작과 앞발·입의 접촉을 가까이서 확인한다. [최종 당근 영상](../References/Marmot-CarrotThirds.mp4) |
+
+1. `SampleScene`에서 Play를 누르고 WASD로 접근한다. 지면에 서서 장애물 없이 닿는 음식 중 가장 가까운 하나에 노란 외곽선이 나타난다. `MarmotMovement.pickupReach` 기본값은 0.76m다.
+2. E를 짧게 누르면 한 개를 집는다. 멈추면 두 발로 서서 앞발로 들고, 걷거나 Shift로 달리면 입에 문다. 멈추면 다시 앞발로 든다.
+3. 지면에서 E를 다시 누르면 전방 약 0.55m 지점에 내려놓는다. 앞이 막혔거나 착지할 바닥이 없으면 계속 들고 있다. 내려놓은 음식은 다시 집을 수 있다.
+
+### 코드와 프리팹 연결
+
+- [MarmotMovement.cs](../Assets/Marmot08/MarmotMovement.cs)가 [FoodCarry.cs](../Assets/Marmot08/FoodCarry.cs)를 생성한다. 현재 대상은 `NearbyFood`, 운반 중인 물체는 `HeldFood`로 조회한다. [Player/Interact](../Assets/InputSystem_Actions.inputactions)는 E와 게임패드 북쪽 버튼에 바인딩돼 있다. Hold 설정이 있어도 `WasPressedThisFrame()`으로 누르는 순간 한 번만 처리한다.
+- [FoodPickup.cs](../Assets/Resource/Food/FoodPickup.cs)는 월드 프리팹 루트의 트리거 `SphereCollider`, 외곽선, 손·입의 회전과 크기, 내려놓을 때 복원할 부모와 변환을 관리한다. 집으면 같은 물체를 플레이어 자식으로 옮기고 트리거와 외곽선을 끈다. 새 음식을 배치할 때는 [음식 프리팹](../Assets/Resource/Food/)을 사용한다. FBX만 놓으면 상호작용 설정이 빠진다.
+- [Marmot08.controller](../Assets/Marmot08/Marmot08.controller)의 `Rise`에서 [HoldFood](../Assets/Marmot08/HoldFood.anim)로 전환한다. 리그 정면은 로컬 **-X**다. `LateUpdate`에서 `FrontPaw.L`, `FrontPaw.R`, `Head`를 따라가며 손과 입 사이를 보간한다. 화면 밖에서도 뼈가 갱신되도록 플레이어 Animator는 `AlwaysAnimate`로 설정했다.
+- `SM_<이름>/PickupOutline`은 음식별 `*Outline.asset`과 [FoodOutline.mat](../Assets/Resource/Food/FoodOutline.mat), [FoodOutline.shader](../Assets/Resource/Food/FoodOutline.shader)를 사용한다. 모델 형태가 바뀌면 외곽선 메시와 트리거 중심, `GripPoint`, 손·입 위치를 함께 확인한다.
+
+### 음식 리소스와 먹기 동작
+
+[디자인 시안](../References/Food-Concepts-01.png) · [Blender 원본과 개별 렌더](../Models/Food/) · [통합 렌더](../Models/Food/FoodCollection.png) · [Unity 적용본](../Assets/Resource/Food/)
+
+| 음식 | Unity 이름 | 본체 삼각형 수 | 기획서상 효과 |
+| --- | --- | ---: | --- |
+| 건초 묶음 | HayBundle | 1,378 | 주식 +10 |
+| 당근 | Carrot | 1,500 | 간식 +30 |
+| 사과 | Apple | 870 | 간식 +30 |
+| 초코칩 쿠키 | Cookie | 984 | 인간 음식 +50, 비만 |
+| 바게트 | Baguette | 1,580 | 인간 음식 +50, 비만 |
+| 황금 사과 | GoldenApple | 870 | 엔딩 목표. 회복량 미정 |
+
+- 건초는 3,670개 삼각형의 원본에서 [경량 버전](../Models/Food/Lite/HayBundle_Lite.blend)으로 교체했다. 일반 5종은 [FoodPalette.png](../Assets/Resource/Food/FoodPalette.png) 128×128 텍스처의 36색과 [FoodShared.mat](../Assets/Resource/Food/FoodShared.mat)를 공유한다. Unity용 FBX에는 팔레트 UV가 들어 있어 원본 FBX로 덮어쓰면 색상이 달라질 수 있다.
+- 월드 프리팹 기준 쿠키는 1.2배, 황금 사과는 1.25배다. 황금 사과는 [전용 재질](../Assets/Resource/Food/GoldenApple.mat)의 금속광·실시간 발광과 `GoldGlow`, `GoldSparkles`를 사용한다. 운반 중 크기는 프리팹의 `handScale`로 별도 조절한다.
+- [Eating 폴더](../Assets/Marmot08/Eating/)에 음식별 `Marmot<이름>.prefab`, `Eat<이름>.controller`, `Eat<이름>.anim`이 있다. 5.5초, 30fps, 반복 재생이다. 사용자가 선택한 최종 방식은 **두께를 유지하며 한입에 길이의 ⅓씩 없어지는 연출**이다. 0부터 세어 34·71프레임에 각각 `TwoThirds`·`OneThird` 메시로 교체하고, 112프레임에 렌더러를 끈다. 황금 사과의 효과도 이때 꺼진다. 다음 루프에서 음식이 복원된다.
+- 먹기 전용 [MarmotNibble.asset](../Assets/Marmot08/Eating/MarmotNibble.asset)의 `Nibble` 블렌드셰이프가 턱과 볼을 움직인다. 클립은 `Held<이름>/SM_<이름>` 경로에 바인딩돼 있다. 실제 운반 물체는 월드 프리팹 이름을 유지하므로 플레이어에 먹기 클립만 추가하면 메시 교체와 표정이 자동으로 연결되지 않는다.
+
+### 검증 범위와 이어갈 작업
+
+Unity 프로젝트 복사본의 Play 모드에서 6종의 외곽선 선택, E 줍기, 앞발로 들기, 달리기, E 내려놓기를 확인했다. 먹기 시연에서는 단계별 메시 교체, 마지막 숨김, 반복 복원과 황금 사과 효과를 확인했다. 배치 실행 중 Unity Editor의 `SearchDatabase`에서 인덱스 예외가 기록됐으나 위 동작 검사는 완료됐다. 독립 실행 빌드와 게임패드 실기 검증은 하지 않았다.
+
+1. **섭취 입력은 미정이다.** 이후 먹기를 연결할 때 E 줍기·내려놓기와 구분한다. 운반 위치를 갱신하는 `LateUpdate`와 먹기 클립이 동시에 음식 위치를 제어하지 않도록 하고, 마지막 한입에 한 번만 소비 처리한다. 시연용 반복 재생과 월드 아이템 중복 생성을 주의한다.
+2. [기획서](배부른%20마멋%20기획서.docx) 기준 포만도는 0~100, 시간에 따라 감소한다. 싱글은 0이면 처음부터 다시 시작하고 멀티는 기절 후 부활초 또는 다른 플레이어의 포만도 절반 전달로 부활한다. 초기값과 초당 감소량은 미정이다. 위 표의 회복량, 인간 음식의 비만·점프력 감소·좁은 통로 제한, 캣 휠 해소와 황금 사과 엔딩은 아직 미구현이다. 캣 휠 소모량 50은 잠정값이다.
+3. 음식을 집어도 목장 주인이 자동으로 추격하지 않는다. 절도 목격 조건을 정한 뒤 [RancherChase.TryProvoke()](../Assets/Rancher04/RancherChase.cs) 호출을 연결할 수 있다.
 
 ## 2026-12-22 작업 및 최종 상태
 
