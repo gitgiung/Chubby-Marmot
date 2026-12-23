@@ -27,3 +27,15 @@ Blender는 Rise 첫 프레임에서 열린다. 영상은 기립, 두리번거리
 Unity에서는 Generic 리그를 사용한다. FBX와 같은 폴더의 Marmot08-Fur-BaseColor.png를 Base Map에, Marmot08_normal.jpg를 Normal Map에 연결한다. Marmot08_MetallicSmoothness.png는 sRGB를 끄고 R 채널을 금속성, 알파를 매끄러움으로 사용한다. Unity 실행 검증은 하지 않았다.
 
 
+
+## 점프와 착지
+
+[점프 영상](Marmot08-Jump.mp4) · [이륙](Jump4.png) · [정점](Jump10.png) · [하강](Jump17.png) · [착지](Jump21.png)
+
+기존 리그에서 [jump.py](jump.py)로 동작을 생성한다. Blender에서 마멋의 높이 변화는 미리보기에만 적용한다. Unity에서는 MarmotMovement가 수직 이동을 담당하며, 수직 속도로 JumpPhase를 계산한다. Jump는 1–19프레임, Land는 19–27프레임이다. 두 클립은 반복하지 않는다.
+
+프로젝트 루트에서 다음 명령으로 FBX와 미리보기를 다시 만든다. Unity에 반영할 때는 Assets/Marmot08/Marmot08-Jump.fbx만 교체하고 기존 .meta 파일을 유지한다.
+
+```powershell
+& 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe' -b Models/Himalayan08-Rig-v4/Marmot08.blend --python-exit-code 1 -P Models/Himalayan08-Rig-v4/jump.py -- preview
+```

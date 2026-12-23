@@ -18,7 +18,13 @@ def animate(num):
  s=bpy.context.scene
  rig=s.objects['VillagerRig']
  face,flush=s.objects['Expressions'],s.objects['Flush']
+ from runpy import run_path
  o=next(ob for ob in s.objects if ob.type=='MESH' and ob.name.startswith('Villager'))
+ profile=run_path(str(ROOT.parent/'eye_profile.py'))
+ profile['fit_eyes'](face.data, num)
+ if num==1:profile['fit_baker_temples'](face.data,o.data,flush.data)
+ profile['seat_eyes'](face.data,num)
+ profile['clean_blush_seams'](face.data,flush.data)
  bpy.ops.object.select_all(action='DESELECT')
  for ob in (rig,face,flush,o):ob.select_set(True)
  bpy.context.view_layer.objects.active=rig
@@ -197,11 +203,14 @@ def animate(num):
    upper=Q(Y,d*(17+4*wind-12*hold+2*tremor))
    pose('UpperArm'+k,upper)
    base=Q(Z,-d*17)@Q(X,-12)
-   axis=bones['Forearm'+k].bone.vector.normalized()
+   # Both the target and the rest direction must be in armature space.
+   forearm=bones['Forearm'+k].bone
+   axis=(forearm.tail_local-forearm.head_local).normalized()
    target=Vector((-d*40,-112,86+16*counter+12*d*tremor+6*d)).normalized()
    parent=Q(Y,-d*9*shrug)@upper
    bent=axis.rotation_difference(parent.inverted()@target)
-   pose('Forearm'+k,base.slerp(bent,hold))
+   # Roll around the rest axis so the palms face inward as the fists rise.
+   pose('Forearm'+k,base.slerp(bent,hold)@Q(axis,-d*85*hold))
    pose('Hand'+k,Q(Y,-d*(4+6*hold))@Q(X,5*tremor))
   show(0)
   keys=face.data.shape_keys.key_blocks

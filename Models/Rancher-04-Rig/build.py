@@ -222,6 +222,10 @@ for i in range(1,6):
  key.data.foreach_set('co',build(i)[0].astype('f').ravel())
 key=face.shape_key_add(name='Blink',from_mix=False)
 key.data.foreach_set('co',build(0,True)[0].astype('f').ravel())
+from runpy import run_path
+profile=run_path('../eye_profile.py')
+profile['fit_eyes'](face.data, 0)
+profile['seat_eyes'](face.data, 0)
 # Skin overlay with vertex gradient
 mesh=o.data
 # Clear the static mouth in the rig copy, using surrounding skin texels.
@@ -534,11 +538,12 @@ for frame in range(309,357):
   upper=Q(Y,d*(17+4*wind-12*hold+2*tremor))
   pose('UpperArm'+k,upper)
   base=Q(Z,-d*17)@Q(X,-12)
-  axis=Vector((d*95,3,-97)).normalized()
+  forearm=bones['Forearm'+k].bone
+  axis=(forearm.tail_local-forearm.head_local).normalized()
   target=Vector((-d*40,-112,86+16*counter+12*d*tremor+6*d)).normalized()
   parent=Q(Y,-d*9*shrug)@upper
   bent=axis.rotation_difference(parent.inverted()@target)
-  pose('Forearm'+k,base.slerp(bent,hold))
+  pose('Forearm'+k,base.slerp(bent,hold)@Q(axis,-d*85*hold))
   pose('Hand'+k,Q(Y,-d*(4+6*hold))@Q(X,5*tremor))
  show(0)
  keys=face.data.shape_keys.key_blocks
