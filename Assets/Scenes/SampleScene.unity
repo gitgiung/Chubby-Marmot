@@ -707,6 +707,7 @@ MonoBehaviour:
   gravity: 15
   idleLookDelay: 4
   pickupReach: 0.76
+  nibbleMesh: {fileID: 4300000, guid: 903aee7b11d4c8b4fae73a64ec9c47d5, type: 2}
 --- !u!143 &641227710
 CharacterController:
   m_ObjectHideFlags: 0

@@ -13,6 +13,13 @@ public sealed class FoodCarry
     public FoodPickup Held { get; private set; }
     public FoodPickup Focus => focus;
 
+    public void Consume()
+    {
+        if (!Held) return;
+        Object.Destroy(Held.gameObject);
+        Held = null;
+    }
+
     public FoodCarry(Transform player)
     {
         this.player = player;
