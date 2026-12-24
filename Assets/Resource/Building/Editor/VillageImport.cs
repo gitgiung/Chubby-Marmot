@@ -20,7 +20,7 @@ class VillageImport : AssetPostprocessor
             return dir.EndsWith(Suffix) && File.Exists(dir.Substring(0, dir.Length - Suffix.Length) + ".fbx");
         }
     }
-    public override uint GetVersion() => 5;
+    public override uint GetVersion() => 8;
     public override int GetPostprocessOrder() => 100; // after the URP material description preprocessor
 
     // the URP preprocessor leaves the maps empty (it cannot find the embedded files); bind them from <fbx>_Textures/ by file name
@@ -93,5 +93,87 @@ class DoorImport : AssetPostprocessor
     void OnPostprocessModel(GameObject root)
     {
         if (Path.GetFileName(assetPath).Contains("Door") && Directory.Exists(VillageImport.TexDir(assetPath))) root.AddComponent<PhysicsDoor>();
+    }
+}
+
+// Colliders come with the FBX, so they follow every copy of a building in every scene and survive a new export.
+// Walls, floors and furniture: the mesh itself. *_Ladder*: a leaning box with Ladder.cs. *_Stair*: the mesh plus a ramp over the treads.
+// The box and the ramp are invisible, so they are on Ignore Raycast, where the camera does not bump into them.
+class ColliderImport : AssetPostprocessor
+{
+    void OnPostprocessModel(GameObject root)
+    {
+        if (!Directory.Exists(VillageImport.TexDir(assetPath)) || Path.GetFileName(assetPath).Contains("Door")) return;
+        foreach (var part in root.GetComponentsInChildren<MeshFilter>())
+        {
+            if (part.name.Contains("PrayerFlags")) continue; // cloth on a rope
+            if (part.name.Contains("_Ladder")) { AddLadder(root, part); continue; }
+            part.gameObject.AddComponent<MeshCollider>().sharedMesh = part.sharedMesh;
+            if (part.name.Contains("_Stair")) AddRamp(root, part);
+        }
+    }
+
+    static void AddLadder(GameObject root, MeshFilter part)
+    {
+        var points = System.Array.ConvertAll(part.sharedMesh.vertices, part.transform.TransformPoint);
+        Vector3 mean = Vector3.zero, lean = Vector3.zero;
+        foreach (var p in points) mean += p / points.Length;
+        float spread = 0;
+        foreach (var p in points) { lean += (p - mean) * (p.y - mean.y); spread += (p.y - mean.y) * (p.y - mean.y); }
+        lean /= spread; // how far the ladder goes sideways per metre of height
+        Vector3 into = Mathf.Abs(lean.x) > Mathf.Abs(lean.z) ? new Vector3(lean.x, 0, 0) : new Vector3(0, 0, lean.z);
+        Vector3 along = into + Vector3.up;
+        var turn = Quaternion.LookRotation(Vector3.Cross(Vector3.Cross(along, into), along), along);
+        var box = new Bounds(Quaternion.Inverse(turn) * points[0], Vector3.zero);
+        foreach (var p in points) box.Encapsulate(Quaternion.Inverse(turn) * p);
+        AddBox(root, part.name + "_Climb", turn, box.center, box.size).AddComponent<Ladder>();
+    }
+
+    static void AddRamp(GameObject root, MeshFilter part)
+    {
+        // the treads are the big level faces; the highest one is the landing
+        var points = System.Array.ConvertAll(part.sharedMesh.vertices, part.transform.TransformPoint);
+        var corners = part.sharedMesh.triangles;
+        var levels = new System.Collections.Generic.SortedDictionary<int, (float area, Bounds box)>(); // by height in cm
+        for (int i = 0; i < corners.Length; i += 3)
+        {
+            Vector3 a = points[corners[i]], b = points[corners[i + 1]], c = points[corners[i + 2]], up = Vector3.Cross(b - a, c - a);
+            if (up.y < 0.95f * up.magnitude || up.y <= 0) continue;
+            int level = Mathf.RoundToInt(a.y * 100);
+            var (area, box) = levels.TryGetValue(level, out var known) ? known : (0, new Bounds(a, Vector3.zero));
+            box.Encapsulate(a); box.Encapsulate(b); box.Encapsulate(c);
+            levels[level] = (area + up.y / 2, box);
+        }
+        var treads = new System.Collections.Generic.List<Bounds>();
+        foreach (var (area, box) in levels.Values)
+        {
+            if (area <= 0.05f) continue;
+            if (treads.Count > 0 && box.max.y - treads[^1].max.y < 0.1f) treads.RemoveAt(treads.Count - 1); // a beam top right under a landing
+            treads.Add(box);
+        }
+        if (treads.Count < 3) { Debug.LogWarning($"STAIR_WITHOUT_TREADS {part.name}"); return; }
+
+        Bounds first = treads[0], last = treads[treads.Count - 2];
+        Vector3 way = last.center - first.center;
+        Vector3 into = Mathf.Abs(way.x) > Mathf.Abs(way.z) ? new Vector3(Mathf.Sign(way.x), 0, 0) : new Vector3(0, 0, Mathf.Sign(way.z));
+        Vector3 Nose(Bounds t) => new Vector3(t.center.x, t.max.y, t.center.z) - into * Mathf.Abs(Vector3.Dot(t.extents, into));
+        Vector3 along = Vector3.ProjectOnPlane(Nose(last) - Nose(first), Vector3.Cross(Vector3.up, into));
+        Vector3 At(float y) => Nose(first) + along * ((y - Nose(first).y) / along.y);
+        Vector3 foot = At(part.GetComponent<Renderer>().bounds.min.y), top = At(treads[treads.Count - 1].max.y);
+        var turn = Quaternion.LookRotation(along);
+        const float Thick = 0.1f, Lift = 0.02f; // above the rounded front edges, or the nose of the marmot meets a tread first and stops
+        float width = 2 * Mathf.Abs(Vector3.Dot(first.extents, turn * Vector3.right));
+        AddBox(root, part.name + "_Ramp", turn, Quaternion.Inverse(turn) * ((foot + top) / 2) + Vector3.down * (Thick / 2 - Lift),
+            new Vector3(width, Thick, (top - foot).magnitude));
+    }
+
+    // centre is given in the box's own axes
+    static GameObject AddBox(GameObject root, string name, Quaternion turn, Vector3 centre, Vector3 size)
+    {
+        var box = new GameObject(name) { layer = LayerMask.NameToLayer("Ignore Raycast") };
+        box.transform.SetPositionAndRotation(turn * centre, turn);
+        box.transform.SetParent(root.transform, true);
+        box.AddComponent<BoxCollider>().size = size;
+        return box;
     }
 }

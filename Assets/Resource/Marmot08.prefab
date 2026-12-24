@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &8822724224708039845
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.67
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.67
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 0.67
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 1.4
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -8.4
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.81915206
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.57357645
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_Name
+      value: Marmot08
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_Layer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3139010172216499947, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8e405f71b4a1dea4b8178d9caef1ff94, type: 2}
+    - target: {fileID: 5866666021909216657, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 973f7566ce295084dae518d61ff4cc85, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 222751163290723512}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3463241550739489664}
+  m_SourcePrefab: {fileID: 100100000, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+--- !u!1 &8552886693210483188 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
+  m_PrefabInstance: {fileID: 8822724224708039845}
+  m_PrefabAsset: {fileID: 0}
+--- !u!143 &222751163290723512
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8552886693210483188}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 0.56
+  m_Radius: 0.265
+  m_SlopeLimit: 45
+  m_StepOffset: 0.13
+  m_SkinWidth: 0.015
+  m_MinMoveDistance: 0
+  m_Center: {x: 0, y: 0.28, z: 0}
+--- !u!114 &3463241550739489664
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8552886693210483188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 332635e6a0f28ee4cbabeefde488388b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MarmotMovement
+  view: {fileID: 0}
+  speed: 2.2
+  runSpeed: 3.6
+  turnSpeed: 720
+  jumpHeight: 0.7
+  gravity: 15
+  idleLookDelay: 4
