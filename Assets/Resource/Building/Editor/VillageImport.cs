@@ -20,7 +20,7 @@ class VillageImport : AssetPostprocessor
             return dir.EndsWith(Suffix) && File.Exists(dir.Substring(0, dir.Length - Suffix.Length) + ".fbx");
         }
     }
-    public override uint GetVersion() => 5;
+    public override uint GetVersion() => 8;
     public override int GetPostprocessOrder() => 100; // after the URP material description preprocessor
 
     // the URP preprocessor leaves the maps empty (it cannot find the embedded files); bind them from <fbx>_Textures/ by file name
@@ -145,7 +145,12 @@ class ColliderImport : AssetPostprocessor
             levels[level] = (area + up.y / 2, box);
         }
         var treads = new System.Collections.Generic.List<Bounds>();
-        foreach (var (area, box) in levels.Values) if (area > 0.05f) treads.Add(box);
+        foreach (var (area, box) in levels.Values)
+        {
+            if (area <= 0.05f) continue;
+            if (treads.Count > 0 && box.max.y - treads[^1].max.y < 0.1f) treads.RemoveAt(treads.Count - 1); // a beam top right under a landing
+            treads.Add(box);
+        }
         if (treads.Count < 3) { Debug.LogWarning($"STAIR_WITHOUT_TREADS {part.name}"); return; }
 
         Bounds first = treads[0], last = treads[treads.Count - 2];
@@ -156,9 +161,9 @@ class ColliderImport : AssetPostprocessor
         Vector3 At(float y) => Nose(first) + along * ((y - Nose(first).y) / along.y);
         Vector3 foot = At(part.GetComponent<Renderer>().bounds.min.y), top = At(treads[treads.Count - 1].max.y);
         var turn = Quaternion.LookRotation(along);
-        const float Thick = 0.1f;
+        const float Thick = 0.1f, Lift = 0.02f; // above the rounded front edges, or the nose of the marmot meets a tread first and stops
         float width = 2 * Mathf.Abs(Vector3.Dot(first.extents, turn * Vector3.right));
-        AddBox(root, part.name + "_Ramp", turn, Quaternion.Inverse(turn) * ((foot + top) / 2) + Vector3.down * Thick / 2,
+        AddBox(root, part.name + "_Ramp", turn, Quaternion.Inverse(turn) * ((foot + top) / 2) + Vector3.down * (Thick / 2 - Lift),
             new Vector3(width, Thick, (top - foot).magnitude));
     }
 
