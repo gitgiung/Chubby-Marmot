@@ -18,7 +18,7 @@
 ### 다음 작업과 검증 범위
 
 1. 절도 목격 조건과 반응할 NPC를 정한 뒤 [FoodCarry](../Assets/Marmot08/FoodCarry.cs)의 줍기 성공 시점에 추격을 연결한다. 시야 밖이나 장애물 뒤에서 집었을 때도 확인한다.
-2. 포만도 초기값과 감소량을 정하고 마지막 한입에 회복 효과를 연결한다. 현재는 음식만 소비한다.
+2. 포만도 초기값·감소량과 회복 시점(한입마다 또는 마지막 한입)을 정한다. 현재는 세 번째 한입에 음식만 소비한다.
 3. Play 모드에서 성인의 시선, 아이의 인사·재인사, 추격 시작과 포기를 확인한다. **12월 24일에는 Unity 편집 모드의 Hierarchy·Scene·Game 뷰와 저장된 씬, 프리팹, 코드를 대조했다.** 아래의 이전 Play 모드 검증 기록은 각 작업 당시의 결과다.
 
 ## 2026-12-23~24 음식 6종과 플레이어 운반·섭취
@@ -29,7 +29,7 @@
 
 | 씬 | 용도 |
 | --- | --- |
-| [SampleScene](../Assets/Scenes/SampleScene.unity) | 빌드 설정에 등록된 기본 씬. 플레이어 조작과 음식 운반을 여기서 확인한다. [운반 영상](../References/Marmot-Pickup.mp4) |
+| [SampleScene](../Assets/Scenes/SampleScene.unity) | 빌드 설정에 등록된 기본 씬. 플레이어 조작과 음식 운반·섭취를 여기서 확인한다. [운반 영상](../References/Marmot-Pickup.mp4) |
 | [BuildingTest](../Assets/Scenes/BuildingTest.unity) | 마을 주택, 목장 주인 집, 상점 소품과 문을 배치한 별도 테스트 씬. 기본 플레이 씬에는 이 마을이 배치돼 있지 않다. |
 | [FoodPreview](../Assets/Scenes/FoodPreview.unity) | 마멋 앞에 6종을 반원으로 배치한 크기·색감 비교용 씬. [기본 시점](../References/FoodGlowDefault.png) · [확대 시점](../References/FoodGlowClose.png) |
 | [FoodEating](../Assets/Scenes/FoodEating.unity) | 여섯 마멋이 각자 음식을 세 번 베어 먹는 동작을 반복한다. [6종 비교 영상](../References/Marmot-FoodEating.mp4) |
@@ -37,12 +37,26 @@
 
 [VillageImport](../Assets/Resource/Building/Editor/VillageImport.cs)는 파일명에 `Door`가 들어가고 대응하는 텍스처 폴더가 있는 모델을 가져올 때 [PhysicsDoor](../Assets/Script/PhysicsDoor.cs)를 붙인다. 문은 물리 충돌로 열리고 스프링으로 닫히도록 설계됐다. 마멋의 `CharacterController`가 문을 밀도록 하는 `OnControllerColliderHit` 처리는 현재 없다. 마멋으로 문을 여는 동작은 미검증이다.
 
-### 음식 운반 확인 순서
+### 음식 운반·섭취 확인 순서
 
 1. `SampleScene`에서 Play를 누르고 WASD로 접근한다. 지면에 서서 장애물 없이 닿는 음식 중 가장 가까운 하나에 노란 외곽선이 나타난다. `MarmotMovement.pickupReach` 기본값은 0.76m다.
 2. E를 짧게 누르면 한 개를 집는다. 멈추면 두 발로 서서 앞발로 들고, 걷거나 Shift로 달리면 입에 문다. 멈추면 다시 앞발로 든다.
 3. 지면에서 E를 다시 누르면 전방 약 0.55m 지점에 내려놓는다. 앞이 막혔거나 착지할 바닥이 없으면 계속 들고 있다. 내려놓은 음식은 다시 집을 수 있다.
 4. 음식을 든 채 왼쪽 클릭 또는 Enter로 먹는다. 이동 중에는 먼저 앞발로 옮긴다. 먹는 동안 이동·점프·다른 상호작용을 막고, 세 번째 한입에 해당 물체를 한 번만 소비한다. 씹는 동작을 마치면 다시 조작할 수 있다.
+
+### 플레이어의 먹기 동작과 소비 시점
+
+구현 커밋은 `5720645`다. [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs)의 `IsEating`은 먹기 입력을 받아들인 순간부터 씹기를 마칠 때까지 참이다. **음식이 사라진 후에도 약 1.77초 동안 조작 제한이 이어진다.** 이 구간에는 `HeldFood`가 비어 있으므로 먹는 중인지 판단할 때는 `IsEating`을 확인한다.
+
+| 시점 | 플레이어 동작 | 음식 상태 |
+| --- | --- | --- |
+| 입력 직후 | 지상에서 멈추고 앞발로 든다. `HoldFood` 전환이 끝나면 클립을 시작한다. | 들고 있던 월드 물체를 그대로 사용한다. |
+| 34프레임 · 1.13초 | 첫 번째 한입 | `TwoThirds` 메시로 바뀌어 ⅔가 보인다. |
+| 71프레임 · 2.37초 | 두 번째 한입 | `OneThird` 메시로 바뀌어 ⅓이 보인다. |
+| 112프레임 · 3.73초 | 세 번째 한입 | [FoodCarry.Consume()](../Assets/Marmot08/FoodCarry.cs)이 물체를 삭제하고 `HeldFood`를 비운다. |
+| 5.50초 | 마멋의 원래 메시를 복원하고 `Lower`로 전환하며 조작을 다시 허용한다. | 빈손으로 돌아온다. |
+
+시간은 먹기 클립 시작 기준이다. 첫 두 한입은 외형만 바뀌며 남은 양을 별도로 저장하지 않는다. 먹는 동안에도 카메라는 돌릴 수 있다. 이동 입력으로는 취소되지 않는다. 마지막 한입 전에 `MarmotMovement`를 비활성화하면 `OnDisable`에서 음식의 원래 이름과 온전한 모습을 복원한다. 소비가 끝난 음식은 복원하지 않는다.
 
 ### 코드와 프리팹 연결
 
@@ -66,8 +80,8 @@
 
 - 건초는 3,670개 삼각형의 원본에서 [경량 버전](../Models/Food/Lite/HayBundle_Lite.blend)으로 교체했다. 일반 5종은 [FoodPalette.png](../Assets/Resource/Food/FoodPalette.png) 128×128 텍스처의 36색과 [FoodShared.mat](../Assets/Resource/Food/FoodShared.mat)를 공유한다. Unity용 FBX에는 팔레트 UV가 들어 있어 원본 FBX로 덮어쓰면 색상이 달라질 수 있다.
 - 월드 프리팹 기준 쿠키는 1.2배, 황금 사과는 1.25배다. 황금 사과는 [전용 재질](../Assets/Resource/Food/GoldenApple.mat)의 금속광·실시간 발광과 `GoldGlow`, `GoldSparkles`를 사용한다. 운반 중 크기는 프리팹의 `handScale`로 별도 조절한다.
-- [Eating 폴더](../Assets/Marmot08/Eating/)에 음식별 `Marmot<이름>.prefab`, `Eat<이름>.controller`, `Eat<이름>.anim`이 있다. 5.5초, 30fps, 반복 재생이다. 사용자가 선택한 최종 방식은 **두께를 유지하며 한입에 길이의 ⅓씩 없어지는 연출**이다. 0부터 세어 34·71프레임에 각각 `TwoThirds`·`OneThird` 메시로 교체하고, 112프레임에 렌더러를 끈다. 황금 사과의 효과도 이때 꺼진다. 다음 루프에서 음식이 복원된다.
-- 먹기 전용 [MarmotNibble.asset](../Assets/Marmot08/Eating/MarmotNibble.asset)의 `Nibble` 블렌드셰이프가 턱과 볼을 움직인다. 클립은 `Held<이름>/SM_<이름>` 경로에 바인딩돼 있다. 각 월드 프리팹의 `FoodPickup.eatingClip`과 `eatingRoot`에 해당 클립과 경로를 지정한다. `MarmotMovement`는 HoldFood 전환이 끝나면 실제 음식의 이름과 마멋의 메시를 먹기용으로 바꾸고, 운반 위치 갱신 대신 클립을 한 번만 재생한다.
+- [Eating 폴더](../Assets/Marmot08/Eating/)에 음식별 `Marmot<이름>.prefab`, `Eat<이름>.controller`, `Eat<이름>.anim`이 있다. 시연 씬에서는 5.5초, 30fps 클립을 반복 재생한다. 사용자가 선택한 최종 방식은 **두께를 유지하며 한입에 길이의 ⅓씩 없어지는 연출**이다. 0부터 세어 34·71프레임에 각각 `TwoThirds`·`OneThird` 메시로 교체하고, 112프레임에 렌더러를 끈다. 황금 사과의 효과도 이때 꺼진다. 다음 루프에서 음식이 복원된다.
+- 먹기 전용 [MarmotNibble.asset](../Assets/Marmot08/Eating/MarmotNibble.asset)의 `Nibble` 블렌드셰이프가 턱과 볼을 움직인다. 클립은 `Held<이름>/SM_<이름>` 경로에 바인딩돼 있다. 플레이어의 `MarmotMovement.nibbleMesh`에 이 메시를 연결한다. 각 월드 프리팹에는 `FoodPickup.eatingClip`과 `eatingRoot`를 지정한다. 당근의 경우 각각 `EatCarrot.anim`과 `HeldCarrot`이다. `MarmotMovement`는 HoldFood 전환이 끝나면 실제 음식의 이름과 마멋의 메시를 먹기용으로 바꾸고, 운반 위치 갱신 대신 클립을 한 번만 재생한다.
 
 ### 검증 범위와 이어갈 작업
 
@@ -77,6 +91,16 @@
 
 1. 플레이어는 112프레임에 `FoodCarry.Consume()`을 호출한다. 클립의 마지막 한입 타이밍을 바꾸면 이 시점도 함께 맞춘다. 시연 씬은 기존처럼 반복한다.
 2. [기획서](배부른%20마멋%20기획서.docx) 기준 포만도는 0~100, 시간에 따라 감소한다. 싱글은 0이면 처음부터 다시 시작하고 멀티는 기절 후 부활초 또는 다른 플레이어의 포만도 절반 전달로 부활한다. 초기값과 초당 감소량은 미정이다. 위 표의 회복량, 인간 음식의 비만·점프력 감소·좁은 통로 제한, 캣 휠 해소와 황금 사과 엔딩은 아직 미구현이다. 캣 휠 소모량 50은 잠정값이다.
+
+### 섭취 위험도 논의 · 미확정
+
+사용자는 음식을 먹을 때 위험을 감수하게 만들고 싶어 한다. 현재는 **4안의 이동·점프·상호작용 제한만 적용**돼 있다. 주민이 먹는 마멋을 잡는 처리는 아직 연결되지 않았다.
+
+- 운반 중 걷기·달리기 감속(1안)과 달리기 중 스태미너가 바닥나면 음식을 흘리는 방식(2안)을 논의했다.
+- 추격 중 섭취를 막고 “지금은 먹을 수 없습니다!”를 표시하는 방식(3안)과 추격 중에도 먹되 그 자리에서 잡힐 위험을 감수하는 방식(4안)을 검토했다.
+- 이동 입력으로 먹기를 취소하는 방식(5안)과 한입마다 소리가 나서 주민이 알아차리는 방식(6안)도 후보에 있다.
+
+이동으로 취소할 때 남은 음식을 떨어뜨리고 다시 줍는 방식과 한입마다 포만도를 회복하는 방식은 제안 단계다. 채택한다면 남은 양을 음식에 저장해 다시 집었을 때 이미 먹은 부분이 복원되거나 회복 효과가 중복되지 않도록 한다.
 
 ## 2026-12-22 캐릭터 제작 기록
 
