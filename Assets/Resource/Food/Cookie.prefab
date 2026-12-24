@@ -285,3 +285,5 @@ MonoBehaviour:
   mouthRotation: {x: 0, y: 90, z: 70}
   handScale: 1.12
   muzzleOffset: 0.012
+  eatingClip: {fileID: 7400000, guid: d96579dbb7b6149419ce4927265056fd, type: 2}
+  eatingRoot: HeldCookie

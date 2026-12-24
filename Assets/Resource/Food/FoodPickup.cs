@@ -8,6 +8,11 @@ public sealed class FoodPickup : MonoBehaviour
     [SerializeField] Vector3 mouthRotation;
     [SerializeField] float handScale = 1;
     [SerializeField] float muzzleOffset = .06f;
+    [SerializeField] AnimationClip eatingClip;
+    [SerializeField] string eatingRoot;
+
+    public AnimationClip EatingClip => eatingClip;
+    public string EatingRoot => eatingRoot;
 
     public bool Carried { get; private set; }
     public Vector3 Center => transform.TransformPoint(trigger.center);

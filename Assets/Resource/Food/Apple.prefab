@@ -73,6 +73,8 @@ MonoBehaviour:
   mouthRotation: {x: 0, y: 90, z: 0}
   handScale: 1.12
   muzzleOffset: 0.031
+  eatingClip: {fileID: 7400000, guid: cc759d6efb018b54590aeb5689699de2, type: 2}
+  eatingRoot: HeldApple
 --- !u!1 &2541938813678812431
 GameObject:
   m_ObjectHideFlags: 0
