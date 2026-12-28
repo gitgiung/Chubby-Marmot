@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!1001 &8822724224708039845
+--- !u!1001 &2321777040404952815
 PrefabInstance:
   m_ObjectHideFlags: 0
   serializedVersion: 2
@@ -82,23 +82,23 @@ PrefabInstance:
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 222751163290723512}
+      addedObject: {fileID: 7320576816314366559}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 3463241550739489664}
+      addedObject: {fileID: 1634056167664092778}
   m_SourcePrefab: {fileID: 100100000, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
---- !u!1 &8552886693210483188 stripped
+--- !u!1 &3240887743579130814 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c8e75392994987e439fdb6ddb7c00661, type: 3}
-  m_PrefabInstance: {fileID: 8822724224708039845}
+  m_PrefabInstance: {fileID: 2321777040404952815}
   m_PrefabAsset: {fileID: 0}
---- !u!143 &222751163290723512
+--- !u!143 &7320576816314366559
 CharacterController:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8552886693210483188}
+  m_GameObject: {fileID: 3240887743579130814}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -117,13 +117,13 @@ CharacterController:
   m_SkinWidth: 0.015
   m_MinMoveDistance: 0
   m_Center: {x: 0, y: 0.28, z: 0}
---- !u!114 &3463241550739489664
+--- !u!114 &1634056167664092778
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8552886693210483188}
+  m_GameObject: {fileID: 3240887743579130814}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 332635e6a0f28ee4cbabeefde488388b, type: 3}
@@ -136,3 +136,7 @@ MonoBehaviour:
   jumpHeight: 0.7
   gravity: 15
   idleLookDelay: 4
+  climbSpeed: 1.2
+  push: 0.2
+  pickupReach: 0.76
+  nibbleMesh: {fileID: 4300000, guid: 903aee7b11d4c8b4fae73a64ec9c47d5, type: 2}
