@@ -2,6 +2,31 @@
 
 2026-12-24 · Chubby-Marmot · Unity 6000.7.1f1 · URP · Input System
 
+## 2026-12-28 2인 음식 상호작용
+
+- 현재 Steam 프로토콜은 `Chubby-Marmot/food-2`다. 줍기 배속을 상대에게 전달하므로 두 PC 모두 새 빌드로 교체한다. [두 PC 사용법](SteamPair.md)을 참고한다.
+- 마멋의 로컬 -X를 기준으로 수평 좌우 60도까지 선택하고 호스트에서도 같은 조건을 확인한다. 음식을 집을 때만 음식 이동과 기립 전환을 2배로 재생한다. 빈손 기립, 이동과 먹기 클립은 원래 속도다.
+- [PairFood](../Assets/Marmot08/PairFood.cs)는 6종의 고유한 초기 오브젝트 이름을 정렬해 음식 ID를 정한다. 같은 이름으로 여러 개를 놓는 경우 먼저 고유 ID를 부여해야 한다. 호스트가 소유권, 이전 상태 번호, 거리와 시야, 바닥을 확인하고 변경을 신뢰성 있는 메시지로 보낸다. 접속 시 전체 상태를 다시 보낸다.
+- E로 줍거나 내려놓는다. 다른 마멋이 내려놓은 음식을 E로 집어 전달받는다. 왼쪽 클릭 또는 Enter로 먹는다. 호스트 시간에 맞춰 세 번 베어 먹고 112프레임에 소비한다. 방을 초기화할 수 있게 멀티에서는 소비한 오브젝트를 숨긴다. 싱글에서는 기존처럼 삭제한다.
+- 게스트가 나가면 세 번째 한입 전 음식은 마지막 위치의 바닥으로 돌아간다. 바닥이 없으면 마지막으로 주운 위치에 놓인다. 씹는 중 이미 소비한 음식은 복원되지 않는다. 방을 나가서 새 방을 만들면 처음 배치로 돌아간다.
+- [Test-PairFood.ps1](../Test-PairFood.ps1)은 한 PC에서 동시 획득 요청, 6종의 달리기·내려놓기·전달·섭취, 게스트 종료·재접속을 검사한다. `-SteamBuild`는 Steam 빌드에서 로컬 전송 경로를 실행한다. `-Graphics`는 당근 운반·섭취 화면도 남긴다. 테스트 중 위치를 옮기고 같은 사과 ID로 요청을 보낸다. 이후 조작은 가상 키보드를 쓴다. `Logs/*Pair-food-*.log`에서 확인한다. NPC와 월드 물리 동기화, 포만도는 별도 작업이다.
+
+## 2026-12-28 Steam 친구 초대 개발 빌드
+
+- [두 PC 실행 안내](SteamPair.md) · Unity 메뉴 **Tools → Marmot → Build Steam Pair (Windows, App 480)** · 출력 경로 `Builds/SteamPair/Marmot.exe`. 배포용 테스트 압축에는 `Marmot_BackUpThisFolder_ButDontShipItWithYourGame` 폴더를 제외한다. 일반 Play 및 기존 로컬 테스트의 시작 방법은 그대로다.
+- [SteamPairLobby](../Assets/Marmot08/SteamPairLobby.cs)가 비공개 2인 로비와 초대를 관리한다. F6으로 Steam 오버레이를 열고 F7로 인게임 친구 목록을 연다. 게스트는 같은 빌드의 메뉴에서 Steam 초대를 수락하거나 Join을 누른다. F10으로 방을 나간다. 공용 App ID 480을 사용하므로 두 PC에서 게임을 먼저 실행한다. 정식 전환 시 App ID 검사, 초대 필터와 빌드 설정을 함께 변경하고 개발용 steam_appid.txt를 배포에서 제외한다.
+- [SteamPairTransport](../Assets/Marmot08/SteamPairTransport.cs)는 Steamworks.NET 2025.165.0의 Steam Networking Sockets를 NGO에 연결한다. [LocalMarmotPair](../Assets/Marmot08/LocalMarmotPair.cs)는 전송 방식과 무관하게 두 마멋의 이동·회전·애니메이션과 음식 동기화를 처리한다.
+- Windows 64비트 빌드와 같은 실행 파일의 로컬 2프로세스 자동 검사(양방향 동작 8종)를 통과했다. Steam 설치 후 기존 빌드에서 로그인 및 비공개 방 생성과 게스트 대기를 확인했다.
+- 별도 검증 빌드에서 App ID 480, 로비 소유자·정원 2명·프로토콜, 호스트 수신 대기, F7 친구 목록, F10 퇴장과 방 재생성을 확인했다. Steam 릴레이 상태는 Current였다. 이 실행에서 오버레이는 비활성으로 보고됐고 F6은 게임 내 친구 목록을 열었다. Steam 로컬 소켓 쌍으로 ReliableSequenced와 UnreliableSequenced를 양방향 검사했다. 로컬 로그는 `Logs/steam-hostcheck.log`다. 실제 초대는 전송하지 않았다. 두 계정에서 초대 수락, 인터넷 연결과 동기화, 게스트 퇴장 후 재초대, 호스트 종료는 미검증이다.
+
+## 2026-12-28 한 PC에서 2인 이동 테스트
+
+- Unity의 **Tools → Marmot → Build Local Pair (Windows)** 로 SampleScene 테스트 빌드를 만든다. 빌드 폴더는 Git에서 제외된다. 프로젝트 루트의 [Play-LocalPair.cmd](../Play-LocalPair.cmd)를 실행하면 호스트(P1)와 게스트(P2)가 창 모드로 열린다. 일반 Play 및 일반 빌드는 싱글플레이를 유지한다.
+- 두 창에 Connected가 뜨면 한 창에서 WASD, Shift, Space, 정지 중 우클릭을 시험한다. 상대 마멋 머리 위에 P1 또는 P2가 표시된다. Esc로 커서를 풀고 다른 창을 클릭해 역할을 바꾼다. 두 창은 백그라운드에서도 계속 실행된다. 종료할 때는 두 창을 모두 닫는다.
+- [LocalMarmotPair](../Assets/Marmot08/LocalMarmotPair.cs)는 Netcode for GameObjects와 Unity Transport를 사용한다. 테스트 빌드에서만 `-marmotHost` 또는 `-marmotGuest`로 시작한다. UDP 127.0.0.1 포트 17777 전용이다. 호스트가 살아 있으면 게스트를 같은 인자로 다시 실행해 참가할 수 있다. 연결 실패 시 Builds/LocalPair의 host.log와 guest.log를 확인한다.
+- 각 창이 자기 마멋의 이동을 결정하고 [MarmotPose](../Assets/Marmot08/MarmotPose.cs)로 위치, 회전, 애니메이션 상태와 진행도를 교환한다. 상대는 충돌과 입력을 끈 표시용 복제본이다. NPC와 물리 오브젝트는 각 창에서 따로 작동한다. Steam 초대에는 위의 Steam 빌드를 사용한다.
+- 자동 확인은 수동 테스트 창을 닫고 프로젝트 루트 PowerShell에서 `./Test-LocalPair.ps1`을 실행한다. 두 프로세스에서 가상 키보드를 사용한다. 로그는 Builds/LocalPair/smoke-Host.log와 smoke-Guest.log에 남는다.
+
 ## 2026-12-24 현재 플레이 상태
 
 **[SampleScene](../Assets/Scenes/SampleScene.unity)이 현재 열린 씬이며 [빌드 설정](../ProjectSettings/EditorBuildSettings.asset)에서 유일하게 활성화된 씬이다.** 초지에 마멋 08, 음식 6종, 목장 주인 04와 주민 10명이 배치돼 있다. 주민 10명 모두 Animator와 행동 스크립트가 연결돼 있다. 목장 주인을 포함한 NPC 11명의 `target`은 씬의 `Marmot08`이다.
