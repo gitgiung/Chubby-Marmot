@@ -26,7 +26,7 @@ public sealed class MarmotMovement : MonoBehaviour
     public bool IsEating { get; private set; }
     static readonly int HoldFood = Animator.StringToHash("Base Layer.HoldFood");
     FoodCarry carry;
-    public FoodPickup HeldFood => carry?.Held;
+    public FoodPickup HeldFood => chewing ? null : carry?.Held;
     public FoodPickup NearbyFood => carry?.Focus;
 
     static readonly int Moving = Animator.StringToHash("Moving");
@@ -48,6 +48,22 @@ public sealed class MarmotMovement : MonoBehaviour
     Animator animator;
     InputAction move, jump, scout, sprint, eat;
     Vector3 spawn;
+    internal PairFood FoodSession { get; set; }
+    internal float PickupReach => pickupReach;
+    internal bool OnGround => grounded;
+    internal bool HoldingPose => animator.isActiveAndEnabled && !animator.IsInTransition(0)
+        && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == HoldFood;
+    bool chewing;
+    bool simulatedInput;
+    bool AcceptInput => FoodSession == null || Application.isFocused || simulatedInput;
+
+    internal void StartPair(Vector3 start, bool simulate)
+    {
+        simulatedInput = simulate;
+        motor.enabled = false;
+        transform.position = spawn = start;
+        motor.enabled = true;
+    }
     float verticalSpeed;
     float jumpUntil = -1f;
     bool grounded;
@@ -76,18 +92,32 @@ public sealed class MarmotMovement : MonoBehaviour
         orbit = view.GetComponent<MarmotCamera>();
     }
 
+    Vector2 ReadMovement()
+    {
+        Vector2 input = move.ReadValue<Vector2>();
+#if UNITY_EDITOR
+        // Keep SampleScene controllable if the editor loses the Move action.
+        if (input == Vector2.zero && Application.isFocused && Keyboard.current is Keyboard keys)
+        {
+            input.x = keys.dKey.ReadValue() - keys.aKey.ReadValue();
+            input.y = keys.wKey.ReadValue() - keys.sKey.ReadValue();
+        }
+#endif
+        return Vector2.ClampMagnitude(input, 1f);
+    }
+
     void Update()
     {
         float dt = Time.deltaTime;
         if (dt <= 0 || !motor.enabled) return;
-        if (!IsEating && HeldFood && grounded && HeldFood.EatingClip &&
+        if (AcceptInput && !IsEating && HeldFood && grounded && HeldFood.EatingClip &&
             body && nibbleMesh && eat.WasPressedThisFrame() &&
             (eat.activeControl?.device is not Mouse || (orbit && orbit.MouseLookActive)))
         {
-            IsEating = true;
-            jumpUntil = -1f;
+            if (FoodSession != null) FoodSession.Request(HeldFood, PairFood.Action.Eat);
+            else PrepareMeal();
         }
-        Vector2 input = IsEating ? Vector2.zero : Vector2.ClampMagnitude(move.ReadValue<Vector2>(), 1f);
+        Vector2 input = IsEating || !AcceptInput ? Vector2.zero : ReadMovement();
         Vector3 direction = Quaternion.Euler(0, view.eulerAngles.y, 0) *
             new Vector3(input.x, 0, input.y);
         Ladder ladder = FindLadder();
@@ -100,7 +130,7 @@ public sealed class MarmotMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing) * Quaternion.Euler(0, 90, 0), turnSpeed * dt);
 
-        if (!IsEating && jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
+        if (AcceptInput && !IsEating && jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
         if (grounded || ladder)
         {
             verticalSpeed = -1f;
@@ -158,10 +188,10 @@ public sealed class MarmotMovement : MonoBehaviour
         bool moving = (grounded || ladder) && direction.sqrMagnitude > 0.001f;
         animator.SetBool(Moving, moving);
         animator.SetBool(Running, moving && sprinting);
-        if (!IsEating)
+        if (!IsEating && AcceptInput)
         {
             bool wasCarrying = HeldFood;
-            carry.Update(grounded, pickupReach);
+            carry.Update(grounded, pickupReach, FoodSession);
             if (wasCarrying && !HeldFood) manualScout = true;
         }
         if (!meal) UpdateScouting(moving, sprinting, dt);
@@ -252,12 +282,56 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void OnDisable()
     {
+        if (animator) animator.speed = 1f;
         carry?.ClearFocus();
+        if (IsEating && FoodSession == null) EndMeal();
+    }
+
+    internal void PrepareMeal()
+    {
+        IsEating = true;
+        jumpUntil = -1f;
+    }
+
+    internal void TakeFood(FoodPickup food) => carry.Take(food);
+
+    internal void ReleaseFood(Vector3 point)
+    {
+        bool finished = chewing;
+        chewing = false;
+        if (finished) carry.Held.gameObject.SetActive(true);
         if (IsEating) EndMeal();
+        carry.Drop(point);
+        if (finished && animator.isActiveAndEnabled) animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
+    }
+
+    // Called for both the owner and the input-disabled replica, even with the Steam overlay open.
+    internal void ShowFood(float elapsed, bool consumed)
+    {
+        if (!gameObject.activeInHierarchy) return;
+        if (!IsEating || elapsed < 0)
+        {
+            PoseFood();
+            return;
+        }
+        if (!meal) StartMeal();
+        chewing = consumed;
+        mealTime = Mathf.Clamp(elapsed, 0, meal.length - .001f);
+        meal.SampleAnimation(gameObject, mealTime);
+        if (consumed) carry.Held.gameObject.SetActive(false);
+    }
+
+    void PoseFood()
+    {
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        carry.LateUpdate(state.fullPathHash == HoldFood, animator.GetBool(Moving));
+        if (HoldingPose) carry.FinishPickup();
     }
 
     void LateUpdate()
     {
+        if (FoodSession != null) return;
         if (meal)
         {
             // Sample the looping demo only once, after the Animator and instead of carry IK.
@@ -272,11 +346,15 @@ public sealed class MarmotMovement : MonoBehaviour
             IsEating = false;
             return;
         }
-        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
-            : animator.GetCurrentAnimatorStateInfo(0);
-        carry.LateUpdate(state.fullPathHash == HoldFood);
+        PoseFood();
         // A request while running first uses the normal mouth-to-paws transition.
-        if (!IsEating || animator.IsInTransition(0) || state.fullPathHash != HoldFood) return;
+        if (!IsEating || !HoldingPose) return;
+        StartMeal();
+    }
+
+    void StartMeal()
+    {
+        animator.speed = 1f;
         meal = HeldFood.EatingClip;
         mealTime = 0;
         foodName = HeldFood.name;
@@ -309,7 +387,9 @@ public sealed class MarmotMovement : MonoBehaviour
         int id = state.fullPathHash;
         bool standing = id == Rise || id == Look || id == Lower || id == HoldFood;
         bool available = grounded && !moving && !airborne;
-        bool held = available && !HeldFood && orbit && orbit.MouseLookActive && scout.IsPressed();
+        animator.speed = available && carry.PickingUp && HeldFood && id != Land
+            ? FoodCarry.PickupSpeed : 1f;
+        bool held = AcceptInput && available && !HeldFood && orbit && orbit.MouseLookActive && scout.IsPressed();
         bool released = manualScout && !held;
         manualScout = held;
         idleTime = available && id == Idle && !held ? idleTime + dt : 0f;
