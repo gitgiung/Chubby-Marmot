@@ -2,7 +2,17 @@
 
 [Blender](Marmot08.blend) · [기립 전환 영상](Marmot08-Motion.mp4) · [FBX](Marmot08.fbx) · [GLB](Marmot08.glb)
 
-Blender는 Rise 첫 프레임에서 열린다. 영상은 기립, 두리번거리기, 사족 복귀 순서다. 아래 비교에서는 아래쪽에서 접힘을 볼 수 있도록 바닥을 숨겼다.
+## 2026-12-28 엎드린 자세
+
+Blender는 `Sploot_Rounded` 1프레임에서 열린다. `MarmotRig`의 Action Editor에서 비교용 `Sploot`와 수정본 `Sploot_Rounded`를 선택한다. 둘 다 30fps, 1–61프레임 동안 자세를 유지한다. 두 자세와 표면 보정은 Blender에만 반영했다. 아래 FBX·GLB 및 기립 영상은 기존 버전이다.
+
+[전체](Sploot-angle.png) · [위에서 본 모습](Sploot-top.png) · [볼과 앞다리](Sploot-detail.png) · [뒷발](Sploot-foot.png) · [수정 이력과 다음 작업](../../Documents/CODEX_HANDOFF.md)
+
+`Sploot_Rounded • Smooth seams`는 해당 자세에서만 정점 수를 11,700개에서 10,001개로 바꾼다. 셰이프 키를 유지하려면 원본에 이 모디파이어를 영구 적용하지 않는다. Unity 전달 전에는 정점 순서와 음영, 진입·복귀 클립을 별도로 검증한다.
+
+## 기립과 사족 복귀
+
+사족 시작 자세는 Rise 첫 프레임에서 확인한다. 영상은 기립, 두리번거리기, 사족 복귀 순서다. 아래 비교에서는 아래쪽에서 접힘을 볼 수 있도록 바닥을 숨겼다.
 
 | 부위 | v3 | v4 |
 |---|---|---|
