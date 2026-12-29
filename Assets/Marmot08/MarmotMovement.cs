@@ -8,6 +8,8 @@ public sealed class MarmotMovement : MonoBehaviour
     [SerializeField] Transform view;
     [SerializeField, Min(0)] float speed = 2.2f;
     [SerializeField, Min(0)] float runSpeed = 3.6f;
+    // 0.256 model units per 16-frame stroke at 30 fps, scaled by 0.67.
+    [SerializeField, Min(0)] float crawlSpeed = .322f;
     [SerializeField, Min(0)] float turnSpeed = 720f;
     [SerializeField, Min(0)] float jumpHeight = 0.7f;
     [SerializeField, Min(0.1f)] float gravity = 15f;
@@ -40,13 +42,22 @@ public sealed class MarmotMovement : MonoBehaviour
     static readonly int Rise = Animator.StringToHash("Base Layer.Rise");
     static readonly int Look = Animator.StringToHash("Base Layer.Look");
     static readonly int Lower = Animator.StringToHash("Base Layer.Lower");
+    static readonly int SplootDown = Animator.StringToHash("Base Layer.SplootDown");
+    static readonly int Sploot = Animator.StringToHash("Base Layer.Sploot");
+    static readonly int Crawl = Animator.StringToHash("Base Layer.Crawl");
+    static readonly int SplootUp = Animator.StringToHash("Base Layer.SplootUp");
     MarmotCamera orbit;
     float idleTime;
     bool manualScout;
     bool airborne;
     CharacterController motor;
+    // Local height of the rounded pose before the scene's uniform scale.
+    const float SplootHeight = .254f;
+    float normalHeight, normalRadius;
+    Vector3 normalCenter;
+    int rounded;
     Animator animator;
-    InputAction move, jump, scout, sprint, eat;
+    InputAction move, jump, scout, sprint, eat, crouch;
     Vector3 spawn;
     internal PairFood FoodSession { get; set; }
     internal float PickupReach => pickupReach;
@@ -78,17 +89,22 @@ public sealed class MarmotMovement : MonoBehaviour
     void Awake()
     {
         motor = GetComponent<CharacterController>();
+        normalHeight = motor.height;
+        normalRadius = motor.radius;
+        normalCenter = motor.center;
         animator = GetComponent<Animator>();
         // Carry anchors must be evaluated even if the body is outside the camera frustum.
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         carry = new FoodCarry(transform);
         body = GetComponentInChildren<SkinnedMeshRenderer>();
+        rounded = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Rounded") : -1;
         eat = InputSystem.actions.FindAction("Player/Attack", true);
         spawn = transform.position;
         move = InputSystem.actions.FindAction("Player/Move", true);
         sprint = InputSystem.actions.FindAction("Player/Sprint", true);
         jump = InputSystem.actions.FindAction("Player/Jump", true);
         scout = InputSystem.actions.FindAction("UI/RightClick", true);
+        crouch = InputSystem.actions.FindAction("Player/Crouch", true);
         orbit = view.GetComponent<MarmotCamera>();
     }
 
@@ -120,7 +136,12 @@ public sealed class MarmotMovement : MonoBehaviour
         Vector2 input = IsEating || !AcceptInput ? Vector2.zero : ReadMovement();
         Vector3 direction = Quaternion.Euler(0, view.eulerAngles.y, 0) *
             new Vector3(input.x, 0, input.y);
-        Ladder ladder = FindLadder();
+        bool blocked = motor.height < normalHeight && !CanRestoreCapsule();
+        var pose = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        int id = pose.fullPathHash;
+        bool low = blocked || id == SplootDown || id == Sploot || id == Crawl || id == SplootUp;
+        Ladder ladder = low ? null : FindLadder();
         // Walking away from its foot is plain walking (leaning ladders also count as ground, so the height decides).
         if (ladder && grounded && transform.position.y < ladder.Bottom + 0.5f &&
             Vector3.Dot(direction, ladder.transform.forward) < 0.5f) ladder = null;
@@ -130,7 +151,8 @@ public sealed class MarmotMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing) * Quaternion.Euler(0, 90, 0), turnSpeed * dt);
 
-        if (AcceptInput && !IsEating && jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
+        if (blocked) jumpUntil = -1f;
+        else if (AcceptInput && !IsEating && jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
         if (grounded || ladder)
         {
             verticalSpeed = -1f;
@@ -145,8 +167,9 @@ public sealed class MarmotMovement : MonoBehaviour
 
         float rise = (verticalSpeed - gravity * dt * 0.5f) * dt;
         verticalSpeed -= gravity * dt;
-        bool sprinting = sprint.IsPressed();
-        float moveSpeed = sprinting ? runSpeed : speed;
+        bool sprinting = !low && sprint.IsPressed();
+        float moveSpeed = low ? crawlSpeed : sprinting ? runSpeed : speed;
+        if (id == SplootDown || id == SplootUp) moveSpeed = 0f;
         walk = moveSpeed * direction;
         // As fast along a slope as on the flat, or steep stairs are climbed nearly twice as fast.
         if (grounded) walk *= Mathf.Cos(Mathf.Atan(Vector3.Dot(ground, walk.normalized) / ground.y));
@@ -185,16 +208,21 @@ public sealed class MarmotMovement : MonoBehaviour
         if (GroundHeight(0.7f) < transform.position.y - 0.06f) grounded = false;
         else slip = Vector3.zero;
         if ((flags & CollisionFlags.Above) != 0) verticalSpeed = Mathf.Min(0, verticalSpeed);
-        bool moving = (grounded || ladder) && direction.sqrMagnitude > 0.001f;
+        bool moving = !low && (grounded || ladder) && direction.sqrMagnitude > 0.001f;
         animator.SetBool(Moving, moving);
         animator.SetBool(Running, moving && sprinting);
         if (!IsEating && AcceptInput)
         {
             bool wasCarrying = HeldFood;
-            carry.Update(grounded, pickupReach, FoodSession);
+            carry.Update(grounded && !blocked, pickupReach, FoodSession);
             if (wasCarrying && !HeldFood) manualScout = true;
         }
-        if (!meal) UpdateScouting(moving, sprinting, dt);
+        if (low && grounded && (!HeldFood || blocked))
+        {
+            UpdateCrawl(pose, direction.sqrMagnitude > .001f, blocked);
+            return;
+        }
+        if (!meal) UpdateScouting(moving, sprinting, ladder, dt);
 
         // Sample the in-place pose by vertical speed. The motor owns all travel.
         if (!grounded && !ladder)
@@ -220,6 +248,38 @@ public sealed class MarmotMovement : MonoBehaviour
             verticalSpeed = 0;
             jumpUntil = -1f;
         }
+    }
+
+    bool CanRestoreCapsule()
+    {
+        float scale = transform.lossyScale.y;
+        Vector3 center = transform.TransformPoint(normalCenter);
+        Vector3 axis = Vector3.up * ((normalHeight * .5f - normalRadius) * scale);
+        float radius = normalRadius * scale;
+        int count = Physics.OverlapCapsuleNonAlloc(center - axis, center + axis, radius - .002f,
+            near, ~0, QueryTriggerInteraction.Ignore);
+        if (count == near.Length) return false;
+        for (int i = 0; i < count; i++)
+        {
+            var other = near[i];
+            if (other == motor || other.transform.IsChildOf(transform) ||
+                Physics.GetIgnoreLayerCollision(gameObject.layer, other.gameObject.layer) ||
+                Physics.GetIgnoreCollision(motor, other)) continue;
+            return false;
+        }
+        return true;
+    }
+
+    void FitCapsule(float depth)
+    {
+        float height = Mathf.Lerp(normalHeight, SplootHeight, depth);
+        if (Mathf.Approximately(motor.height, height)) return;
+        // A vertical capsule cannot be shorter than its diameter. Shrink the radius first.
+        float radius = Mathf.Min(normalRadius, height * .5f);
+        if (radius < motor.radius) motor.radius = radius;
+        motor.height = height;
+        if (radius > motor.radius) motor.radius = radius;
+        motor.center = normalCenter + Vector3.up * ((height - normalHeight) * .5f);
     }
 
     Ladder FindLadder()
@@ -282,6 +342,7 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void OnDisable()
     {
+        if (motor && normalHeight > 0) FitCapsule(0);
         if (animator) animator.speed = 1f;
         carry?.ClearFocus();
         if (IsEating && FoodSession == null) EndMeal();
@@ -331,6 +392,9 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void LateUpdate()
     {
+        // Sample the blended pose, including interrupted transitions, before the pair early return.
+        if (motor.enabled && rounded >= 0)
+            FitCapsule(meal ? 0f : body.GetBlendShapeWeight(rounded) * .01f);
         if (FoodSession != null) return;
         if (meal)
         {
@@ -380,7 +444,32 @@ public sealed class MarmotMovement : MonoBehaviour
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
     }
 
-    void UpdateScouting(bool moving, bool sprinting, float dt)
+    void UpdateCrawl(AnimatorStateInfo pose, bool moving, bool blocked)
+    {
+        idleTime = 0;
+        manualScout = false;
+        animator.speed = 1f;
+        if (orbit) orbit.ScoutAmount = Mathf.MoveTowards(orbit.ScoutAmount, 0f, Time.deltaTime * 6f);
+        int id = pose.fullPathHash;
+        if (id == SplootUp && !blocked)
+        {
+            if (pose.normalizedTime >= 1f) animator.Play(Idle, 0, 0f);
+            return;
+        }
+        if (!blocked && AcceptInput && (crouch.WasPressedThisFrame() ||
+            (!moving && orbit && orbit.MouseLookActive && scout.IsPressed())))
+        {
+            // Reverse a partial descent from its current depth.
+            float offset = id == SplootDown ? 1f - Mathf.Pow(Mathf.Clamp01(pose.normalizedTime), 1.15f) : 0f;
+            animator.CrossFade(SplootUp, .05f, 0, offset);
+            return;
+        }
+        if (id == SplootDown && pose.normalizedTime < 1f) return;
+        int target = moving ? Crawl : Sploot;
+        if (id != target) animator.CrossFadeInFixedTime(target, .1f, 0, 0f);
+    }
+
+    void UpdateScouting(bool moving, bool sprinting, bool climbing, float dt)
     {
         var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
             : animator.GetCurrentAnimatorStateInfo(0);
@@ -421,7 +510,13 @@ public sealed class MarmotMovement : MonoBehaviour
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
             return;
         }
-        if (id == Idle && (held || idleTime >= idleLookDelay))
+        bool toggle = AcceptInput && !climbing && !IsEating && crouch.WasPressedThisFrame();
+        if (toggle && !held && (id == Idle || id == Look || id == Rise || id == Lower))
+        {
+            idleTime = 0;
+            animator.CrossFadeInFixedTime(SplootDown, standing ? .25f : .06f, 0, 0f);
+        }
+        else if (id == Idle && (held || idleTime >= idleLookDelay))
         {
             idleTime = 0;
             animator.CrossFadeInFixedTime(Rise, 0.06f, 0, 0f);

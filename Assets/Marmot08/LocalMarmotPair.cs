@@ -195,7 +195,19 @@ public sealed class LocalMarmotPair : MonoBehaviour
         Vector3 startPosition = remote.transform.position;
         float height = 0;
         bool captured = false;
-        while (received && Time.time - start < 12)
+        bool pressedDown = false, pressedUp = false;
+        bool flat = false, reset = false;
+        var motor = local.GetComponent<CharacterController>();
+        float heightBefore = motor.height, radiusBefore = motor.radius;
+        Vector3 centerBefore = motor.center;
+        bool lowered = false, blocked = false, restored = false;
+        BoxCollider ceiling = null;
+        bool triedStand = false;
+        bool crawledUnder = false, crawledOpen = false, rested = false;
+        Vector3 crawlStart = default;
+        var skin = remote.GetComponentInChildren<SkinnedMeshRenderer>();
+        int rounded = skin.sharedMesh.GetBlendShapeIndex("Rounded");
+        while (received && Time.time - start < 18)
         {
             float t = Time.time - start;
             if (!captured && t > .65f && SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
@@ -204,17 +216,54 @@ public sealed class LocalMarmotPair : MonoBehaviour
                 CaptureView();
             }
             var direction = host ? Key.A : Key.D;
+            if (!lowered && t > 12.2f && motor.height < .26f && motor.radius <= .13f &&
+                Mathf.Abs(motor.center.y - motor.height * .5f) < .001f)
+            {
+                lowered = true;
+                crawlStart = motor.transform.position;
+                ceiling = new GameObject("Smoke low ceiling").AddComponent<BoxCollider>();
+                ceiling.size = new Vector3(1, .04f, 1);
+                ceiling.transform.position = motor.transform.position + Vector3.up * .25f;
+                Physics.SyncTransforms();
+            }
+            if (ceiling && t > 13.5f)
+            {
+                blocked = motor.height < .26f && local.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Crawl");
+                crawledUnder = Vector3.Distance(crawlStart, motor.transform.position) > .18f;
+                crawlStart = motor.transform.position;
+                Destroy(ceiling.gameObject);
+            }
+            if (t > 14.25f && t < 14.55f && motor.height < .26f &&
+                local.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Crawl"))
+                crawledOpen |= Vector3.Distance(crawlStart, motor.transform.position) > .18f;
+            if (t > 14.9f && t < 15.5f && motor.height < .26f &&
+                local.GetCurrentAnimatorStateInfo(0).IsName("Base Layer.Sploot")) rested = true;
+            if (pressedUp && t > 16.8f)
+                restored = Mathf.Approximately(motor.height, heightBefore) &&
+                    Mathf.Approximately(motor.radius, radiusBefore) && motor.center == centerBefore;
+            bool toggle = (!pressedDown && t >= 11) || (!triedStand && t >= 12.9f) || (!pressedUp && t >= 15.5f);
+            if (toggle && !pressedDown) pressedDown = true;
+            else if (toggle && !triedStand) triedStand = true;
+            else if (toggle) pressedUp = true;
             var keys = t < 1 ? new KeyboardState() :
                 t < 1.6f ? new KeyboardState(direction) :
                 t < 2 ? new KeyboardState(direction, Key.LeftShift) :
-                t < 2.2f ? new KeyboardState(Key.Space) : new KeyboardState();
+                t < 2.2f ? new KeyboardState(Key.Space) :
+                t >= 12.4f && t < 14.6f ? (toggle ? new KeyboardState(direction, Key.C) : new KeyboardState(direction, Key.LeftShift)) :
+                toggle ? new KeyboardState(Key.C) : new KeyboardState();
             UnityEngine.InputSystem.InputSystem.QueueStateEvent(keyboard, keys);
             height = Mathf.Max(height, remote.transform.position.y - startPosition.y);
             var state = remote.GetCurrentAnimatorStateInfo(0);
+            if (rounded >= 0 && !remote.IsInTransition(0))
+            {
+                if (state.IsName("Base Layer.Sploot") && skin.GetBlendShapeWeight(rounded) > 99) flat = true;
+                if (flat && state.IsName("Base Layer.Idle") && skin.GetBlendShapeWeight(rounded) < .01f) reset = true;
+            }
             if (state.fullPathHash != last)
             {
                 last = state.fullPathHash;
-                foreach (var name in new[] { "Idle", "Walk", "Run", "Jump", "Land", "Rise", "Look", "Lower" })
+                foreach (var name in new[] { "Idle", "Walk", "Run", "Jump", "Land", "Rise", "Look", "Lower",
+                    "SplootDown", "Sploot", "Crawl", "SplootUp" })
                     if (state.IsName("Base Layer." + name))
                     {
                         seen.Add(name);
@@ -224,7 +273,11 @@ public sealed class LocalMarmotPair : MonoBehaviour
             yield return null;
         }
         float travel = Vector3.Dot(remote.transform.position - startPosition, view.transform.right);
-        bool passed = seen.Count == 8 && height > .4f && (host ? travel : -travel) > 2;
+        Debug.Log($"Capsule lowered={lowered} blocked={blocked} restored={restored}");
+        Debug.Log($"Crawl under={crawledUnder} open={crawledOpen} rested={rested}");
+        bool passed = seen.Count == 12 && crawledUnder && crawledOpen && rested &&
+            flat && reset && lowered && blocked && restored &&
+            height > .4f && (host ? travel : -travel) > 2;
         Debug.Log($"Smoke passed={passed} states={seen.Count} height={height} travel={travel}");
         Application.Quit(passed ? 0 : 1);
     }
