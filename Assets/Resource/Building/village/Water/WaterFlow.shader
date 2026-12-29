@@ -72,12 +72,12 @@ Shader "ChubbyMarmot/WaterFlow" {
       // Every place where the river passes stones or bars: world x, z, angle of the line of stones/bars, angle the water flows (degrees, x towards z).
       // shortcut: typed in by hand, so update the row when a bridge, a water gate or the flow direction moves. All bridges share one size, all gates too.
       static const float4 Bridges[6] = {
-        float4(-6.61, 52.60, 92.6, 8.6),    // Gate_4-5
+        float4(-4.82, 53.67, 131.4, 23.7),  // Gate_4-5
         float4(-46.39, -8.76, 6.7, 92.8),   // Gate_1-3
-        float4(-55.40, 14.60, 65.7, 155.1), // Gate_1-4
-        float4(72.00, -9.41, 94.6, 4.1),    // Gate_2-3
-        float4(66.80, 11.74, 86.5, -179.9), // Gate_3-4
-        float4(-3.54, -49.69, 15.9, 106.3)  // Gate_1-2
+        float4(-55.61, 14.98, 45.1, 146.9), // Gate_1-4
+        float4(71.70, -9.53, 88.9, 0.0),    // Gate_2-3
+        float4(66.80, 12.13, 100.1, -179.9),// Gate_3-4
+        float4(-3.80, -49.72, 6.6, 108.0)   // Gate_1-2
       };
       static const float4 Gates[6] = {
         float4(-72.32, 37.80, 2.0, 103.3),   // WaterGate_0
