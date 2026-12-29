@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 861b7882c203fe64181dd747eb663bc3
+guid: 44e6426d82929de40a1498eed9879a68
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -33,10 +33,7 @@ ModelImporter:
     clipAnimations: []
     isReadable: 0
   meshes:
-    lODScreenPercentages:
-    - 0.25
-    - 0.125
-    - 0.01
+    lODScreenPercentages: []
     globalScale: 1
     meshCompression: 0
     addColliders: 0
