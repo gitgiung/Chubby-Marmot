@@ -8659,7 +8659,7 @@ Terrain:
   m_HeightmapMaximumLOD: 0
   m_ShadowCastingMode: 2
   m_DrawHeightmap: 1
-  m_DrawInstanced: 0
+  m_DrawInstanced: 1
   m_DrawTreesAndFoliage: 1
   m_StaticShadowCaster: 0
   m_IgnoreQualitySettings: 0
@@ -44063,6 +44063,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1634056167664092778, guid: 7c98c66bb152014449273c6050f08d73, type: 3}
+      propertyPath: view
+      value: 
+      objectReference: {fileID: 1139808155}
     - target: {fileID: 2860386748528316676, guid: 7c98c66bb152014449273c6050f08d73, type: 3}
       propertyPath: m_LocalPosition.x
       value: 9.9
@@ -44071,10 +44075,6 @@ PrefabInstance:
       propertyPath: m_LocalPosition.z
       value: -83.8
       objectReference: {fileID: 0}
-    - target: {fileID: 1634056167664092778, guid: 7c98c66bb152014449273c6050f08d73, type: 3}
-      propertyPath: view
-      value: 
-      objectReference: {fileID: 1139808155}
     - target: {fileID: 8552886693210483188, guid: 7c98c66bb152014449273c6050f08d73, type: 3}
       propertyPath: m_Name
       value: Marmot08
