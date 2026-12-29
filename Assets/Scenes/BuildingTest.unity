@@ -32287,63 +32287,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1121007580}
   m_Mesh: {fileID: 543013698944300405, guid: f7a3eaf1cf50f124b8ece3b0d0f196ce, type: 2}
---- !u!1001 &1121851576
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 9.04495
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 0.00036621094
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: -81.450775
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.7071068
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: -8679921383154817045, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 919132149155446097, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
-      propertyPath: m_Name
-      value: SM_Crate_Breakable
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 44e6426d82929de40a1498eed9879a68, type: 3}
 --- !u!1 &1122671428
 GameObject:
   m_ObjectHideFlags: 0
@@ -59401,4 +59344,3 @@ SceneRoots:
   - {fileID: 2106808742}
   - {fileID: 1028550220}
   - {fileID: 1060976040}
-  - {fileID: 1121851576}
