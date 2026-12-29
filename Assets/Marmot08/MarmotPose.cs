@@ -10,6 +10,7 @@ internal struct MarmotPose : INetworkSerializeByMemcpy
 
     public Vector3 position;
     public float yaw;
+    public float weight;
     int state;
     float time, jump;
     int gait, pickup;
@@ -18,6 +19,7 @@ internal struct MarmotPose : INetworkSerializeByMemcpy
     {
         position = source.transform.position;
         yaw = source.transform.eulerAngles.y;
+        weight = source.GetComponent<MarmotMovement>().Weight;
         var info = State(source);
         state = info.fullPathHash;
         time = info.normalizedTime;
@@ -30,11 +32,14 @@ internal struct MarmotPose : INetworkSerializeByMemcpy
         ? animator.GetNextAnimatorStateInfo(0) : animator.GetCurrentAnimatorStateInfo(0);
 
     public bool ValidFor(Animator target) => position.sqrMagnitude < 1e8f &&
-        yaw >= 0 && yaw <= 360 && jump >= 0 && jump <= 1 &&
+        yaw >= 0 && yaw <= 360 && weight >= 0 && weight <= 1 && jump >= 0 && jump <= 1 &&
         gait >= 0 && gait <= 2 && (uint)pickup <= 1 && Mathf.Abs(time) < 1e6f && target.HasState(0, state);
 
     public void ApplyAnimation(Animator target, bool first)
     {
+        var actor = target.GetComponent<MarmotMovement>();
+        if (actor.Riding) return;
+        actor.SetWeight(weight);
         target.speed = pickup == 1 ? FoodCarry.PickupSpeed : 1f;
         target.SetBool(Moving, gait != 0);
         target.SetBool(Running, gait == 2);

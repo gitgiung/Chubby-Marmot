@@ -10,6 +10,8 @@ public sealed class FoodPickup : MonoBehaviour
     [SerializeField] float muzzleOffset = .06f;
     [SerializeField] AnimationClip eatingClip;
     [SerializeField] string eatingRoot;
+    [SerializeField] bool humanFood;
+    public bool HumanFood => humanFood;
 
     public AnimationClip EatingClip => eatingClip;
     public string EatingRoot => eatingRoot;

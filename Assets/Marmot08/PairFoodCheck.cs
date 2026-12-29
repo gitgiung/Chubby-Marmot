@@ -117,12 +117,14 @@ public sealed class PairFoodCheck : MonoBehaviour
                 yield return new WaitForSeconds(.6f);
             }
             Mark(label + " pickup");
-            if (i == 0 || host == (i % 2 == 0)) yield return Approach(item);
+            // Split the two rides between the host and the guest after transfer.
+            bool takeFirst = host == (i % 2 == 0 || label == "Cookie");
+            if (i == 0 || takeFirst) yield return Approach(item);
             else player.StartPair(item.transform.position + Camera.main.transform.right * (host ? -1.2f : 1.2f), true);
             // Pin both contenders to the same ID. With staggered frames, E can instead
             // select a neighbouring pickup after the first peer already owns this one.
             if (i == 0) player.FoodSession.Request(item, PairFood.Action.Take);
-            else if (host == (i % 2 == 0)) yield return Press(Key.E);
+            else if (takeFirst) yield return Press(Key.E);
             yield return new WaitUntil(() => item.Carried);
             var first = item.transform.parent.GetComponent<MarmotMovement>();
             bool mine = first == player;
@@ -182,6 +184,56 @@ public sealed class PairFoodCheck : MonoBehaviour
             yield return new WaitUntil(() => !second.IsEating);
             if (item.Carried || item.gameObject.activeSelf || item.name != label) yield break;
             Debug.Log("Food consumed " + label + " byLocal=" + !mine);
+            if (label != "Baguette" && label != "Cookie")
+            {
+                yield return new WaitForSeconds(.65f);
+                if (second.Weight != 0 || item.HumanFood) yield break;
+                continue;
+            }
+            Mark(label + " weight and wheel", 28);
+            yield return new WaitUntil(() => second.Weight == 1);
+            var skin = second.GetComponentInChildren<SkinnedMeshRenderer>();
+            int shape = skin.sharedMesh.GetBlendShapeIndex("Obese");
+            if (shape < 0 || skin.GetBlendShapeWeight(shape) < 99) yield break;
+            var wheel = player.Wheel;
+            if (!mine)
+            {
+                // Test the owning motor on open ground, away from the wheel and pickups.
+                player.StartPair(new Vector3(0, .03f, -11), true);
+                yield return new WaitForSeconds(.35f);
+                Keys(Key.D, Key.LeftShift);
+                yield return new WaitForSeconds(.12f);
+                Vector3 start = player.transform.position;
+                float time = Time.time;
+                yield return new WaitForSeconds(.4f);
+                float speed = Vector3.Distance(start, player.transform.position) / (Time.time - time);
+                bool sprinting = player.GetComponent<Animator>().GetBool("Running");
+                Keys();
+                yield return null;
+                float floor = player.transform.position.y;
+                yield return Press(Key.Space);
+                float height = 0;
+                do
+                {
+                    height = Mathf.Max(height, player.transform.position.y - floor);
+                    yield return null;
+                } while (!player.OnGround);
+                Debug.Log($"Obese mobility speed={speed:F3} height={height:F3} sprinting={sprinting}");
+                if (sprinting || Mathf.Abs(speed - 1.1f) > .06f || Mathf.Abs(height - .35f) > .03f) yield break;
+                player.StartPair(wheel.transform.TransformPoint(0, .04f, -1.15f), true);
+                yield return new WaitForSeconds(.55f);
+                yield return Press(Key.E);
+            }
+            yield return new WaitUntil(() => second.Riding);
+            var initial = wheel.drum.localRotation;
+            yield return new WaitUntil(() => second.Weight < .6f);
+            if (!second.Riding || second.Weight < .4f || wheel.Rider != second ||
+                Quaternion.Angle(initial, wheel.drum.localRotation) < 1) yield break;
+            yield return new WaitUntil(() => !second.Riding);
+            yield return new WaitForSeconds(.45f);
+            if (second.Weight != 0 || skin.GetBlendShapeWeight(shape) != 0 || wheel.Busy ||
+                (!mine && !player.OnGround)) yield break;
+            Debug.Log("Wheel passed " + label);
         }
         foreach (var item in items) if (item.gameObject.activeSelf) yield break;
         Debug.Log("Food passed=True");

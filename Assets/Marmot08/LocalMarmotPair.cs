@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class LocalMarmotPair : MonoBehaviour
 {
-    const string Message = "Marmot.Pose.2";
+    const string Message = "Marmot.Pose.3";
     const float Interval = 1f / 30;
     NetworkManager network;
     PairFood food;

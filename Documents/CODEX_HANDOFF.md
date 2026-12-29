@@ -1,5 +1,14 @@
 # 배부른 마멋 | 캐릭터와 플레이 인수인계
 
+## 비만 마멋과 캣 휠
+
+- 비만 상태에서는 걷기·기어가기·사다리 속도와 점프 높이가 절반으로 줄고 질주가 잠긴다. SampleScene에서 보행은 1.1m/s, 점프 높이는 0.35m다. 캣 휠의 자동 달리기는 유지하며 감량을 마치고 하차하면 원래 이동 능력이 돌아온다.
+
+- SampleScene에서 쿠키나 바게트를 E로 줍고 Enter 또는 마우스 왼쪽 버튼으로 먹는다. 식사가 끝나면 약 0.5초 동안 살이 찐다. 새 인간 음식은 FoodPickup의 Human Food를 켠다.
+- 시작 지점 오른쪽, 황금 사과 옆 캣 휠 앞에서 빈손으로 땅에 서서 E 또는 게임패드 북쪽 버튼을 누른다. 자동으로 탑승해 걷고 달리며 감량한 뒤 약 12.5초 만에 내려온다. [탑승 직후](../Models/CatWheel/Unity-Before.png)와 [감량 완료](../Models/CatWheel/Unity-After.png)는 Windows 플레이어에서 촬영했다.
+- [마멋 메시](../Assets/Marmot08/Marmot08-Sploot.asset)에 기존 포복용 셰이프 키와 Obese, Nibble을 함께 넣었다. 식사 중에도 메시를 유지한다. [캣 휠 프리팹](../Assets/CatWheel/CatWheel.prefab)은 [Blender 주행 장면](../Models/CatWheel/WheelSlim.blend)의 30fps 골격 동작과 360프레임의 위치, 회전, 감량 데이터를 사용한다. Blender 수정은 Unity에 자동 반영되지 않는다.
+- 두 PC는 같은 버전으로 빌드한다. Marmot.Pose.3으로 체형을 보내고 한 번에 한 명만 호스트 승인으로 탑승한다. Test-PairFood.ps1에서 호스트와 게스트의 감량 및 하차를 검사한다.
+
 2026-12-29 · Chubby-Marmot · Unity 6000.7.1f1 · URP · Input System · Blender 5.3.1
 
 ## 2026-12-29 엎드린 채 기어가기
