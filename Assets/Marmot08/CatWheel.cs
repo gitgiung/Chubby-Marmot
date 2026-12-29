@@ -64,6 +64,7 @@ public sealed class CatWheel : MonoBehaviour
         rider.transform.SetPositionAndRotation(Vector3.Lerp(origin, point, u) + Vector3.up * (.75f * u * (1-u)),
             Quaternion.Slerp(facing, rotation, u));
         rider.SetWeight(Mathf.Lerp(a.weight, b.weight, t));
+        rider.Backwear.Animate((float)(rider.Clock % 5400), Time.deltaTime, 1, false, rider.Weight);
         if (sample >= frames.Length - 1)
         {
             offset = spin % 4680f;

@@ -28,6 +28,9 @@ public sealed class MarmotMovement : MonoBehaviour
     InputAction interact;
     int obese, nibble;
     SkinnedMeshRenderer body;
+    internal MarmotBackwear Backwear { get; private set; }
+    internal MarmotFacewear Facewear { get; private set; }
+    internal MarmotHeadwear Headwear { get; private set; }
     AnimationClip meal;
     string foodName;
     float mealTime;
@@ -103,6 +106,9 @@ public sealed class MarmotMovement : MonoBehaviour
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         carry = new FoodCarry(transform);
         body = GetComponentInChildren<SkinnedMeshRenderer>();
+        Backwear = new MarmotBackwear(body);
+        Facewear = new MarmotFacewear(body);
+        Headwear = new MarmotHeadwear(body);
         rounded = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Rounded") : -1;
         obese = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Obese") : -1;
         nibble = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Nibble") : -1;
@@ -133,6 +139,12 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void Update()
     {
+        if (AcceptInput && Keyboard.current is Keyboard keys)
+        {
+            if (keys.hKey.wasPressedThisFrame) Headwear.Cycle(keys.shiftKey.isPressed, Weight);
+            if (keys.bKey.wasPressedThisFrame) Backwear.Cycle(keys.shiftKey.isPressed, Weight);
+            if (keys.fKey.wasPressedThisFrame) Facewear.Cycle(keys.shiftKey.isPressed, Weight);
+        }
         float dt = Time.deltaTime;
         if (dt <= 0 || Riding || !motor.enabled) return;
         if (gaining)
@@ -416,6 +428,26 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateBody();
+        if (FoodSession == null) AnimateAccessories();
+    }
+
+    internal void AnimateAccessories()
+    {
+        if ((Headwear.Selected == 0 && Facewear.Selected == 0 && Backwear.Selected == 0) || !animator.isActiveAndEnabled) return;
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        int pose = state.fullPathHash;
+        float speed = Riding || pose == Run ? 1f : pose == Walk ? .55f : pose == Crawl ? .3f : 0;
+        float bite = IsEating && nibble >= 0 ? Mathf.Clamp01(body.GetBlendShapeWeight(nibble) * .01f) : 0;
+        float time = (float)(Clock % 5400);
+        if (!Riding) Backwear.Animate(time, Time.deltaTime, speed, pose == Jump, Weight);
+        Facewear.Animate(time, bite);
+        Headwear.Animate(time, Time.deltaTime, speed, !Riding && pose == Jump, bite);
+    }
+
+    void UpdateBody()
+    {
         if (Riding) return;
         SetWeight(Weight);
         // Sample the blended pose, including interrupted transitions, before the pair early return.
@@ -476,7 +508,13 @@ public sealed class MarmotMovement : MonoBehaviour
 
     internal void SetWeight(float value)
     {
+        float previous = Weight;
         Weight = Mathf.Clamp01(value);
+        if (previous != Weight)
+        {
+            Headwear.Fit(Weight);
+            Facewear.Fit(Weight);
+        }
         if (obese >= 0) body.SetBlendShapeWeight(obese, Weight * 100);
     }
 
