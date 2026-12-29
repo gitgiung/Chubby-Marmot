@@ -20,6 +20,9 @@ public sealed class MarmotMovement : MonoBehaviour
 
     [SerializeField, Min(.1f)] float pickupReach = .76f;
     [SerializeField] CatWheel wheel;
+    [SerializeField] WheatSeeds seeds;
+    internal WheatSeeds Seeds => seeds;
+    public int SeedCount => !seeds ? 0 : FoodSession?.Replica == this ? seeds.PeerCount : seeds.Count;
     internal CatWheel Wheel => wheel;
     internal double Clock => FoodSession?.Now ?? Time.timeAsDouble;
     public float Weight { get; private set; }
@@ -429,6 +432,7 @@ public sealed class MarmotMovement : MonoBehaviour
     void LateUpdate()
     {
         UpdateBody();
+        if (FoodSession == null && seeds && !Riding) seeds.Collect(transform.position, null);
         if (FoodSession == null) AnimateAccessories();
     }
 
@@ -543,6 +547,7 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void OnGUI()
     {
+        if (seeds) seeds.DrawCounter();
         if (!wheel || Weight <= 0 || Riding) return;
         if (CanRide)
         {
