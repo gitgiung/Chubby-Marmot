@@ -1,5 +1,29 @@
 # 배부른 마멋 | 캐릭터와 플레이 인수인계
 
+## 먼저 읽기 — 2026-12-30, main 기준 90f06f8
+
+이번 갱신은 코드와 직렬화된 씬을 확인한 결과다. 새 빌드나 플레이 검증은 하지 않았다. 하단 날짜별 기록의 미완료 표시는 당시 기준이다. 다음 작업 전 `git status -sb`와 `git log -1 --oneline`으로 이후 변경을 확인한다.
+
+Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 빌드 씬은 [SampleScene](../Assets/Scenes/SampleScene.unity) 하나다. BuildingTest, CarrotEating, FoodEating, FoodPreview는 별도 확인용 씬이다. 빌드 전 아래 사용자 지정 원칙을 읽는다.
+
+### 최신 변경 — 박치기 수업
+
+- [HeadbuttTrainer 프리팹](../Assets/Headbutt/HeadbuttTrainer.prefab)의 player 참조는 SampleScene에서 지정한다. [HeadbuttLesson](../Assets/Headbutt/HeadbuttLesson.cs)은 반경 1.8m 안에서 활성 플레이어가 지면에 있고 식사·탑승·수업 중이 아니면 [영상](../Assets/StreamingAssets/HeadbuttLesson.mp4)을 자동 재생한다. 2인에서도 각자 시청하며 상대 시뮬레이션은 계속된다.
+- 정상 종료 시에만 `MarmotMovement.HasHeadbutt`가 true가 된다. 돌을 끄고 잔해를 켠 뒤 스승을 Train 첫 프레임에 고정한다. 실제 공격 입력, 타격, 임의 오브젝트 파괴, 기술 영구 저장은 미구현이다. 잔해 전환은 수업 연출이다.
+- 다음 검증에서 영상 중 입력 제한과 종료 후 조작 복귀, 재진입 시 중복 방지, 실패 후 범위 밖으로 나갔다 돌아왔을 때 재시도, 2인 중 한 명만 시청하는 경우를 확인한다. 재생 대기 제한은 최초 15초, 프레임 갱신 후 10초다. 기존 자동 검사 통과 기록은 이 수업을 보증하지 않는다.
+
+### 작업별 진입점과 남은 연결
+
+| 작업 | 현재 구현과 확인할 곳 |
+| --- | --- |
+| 캐릭터 | [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs)에서 이동, 기립, C 포복, 사다리, 섭취, 체형, 탑승 상태를 처리한다. [MarmotCamera](../Assets/Marmot08/MarmotCamera.cs)는 시점과 커서를 담당한다. 공격을 추가한다면 기존 Attack의 먹기 입력과 충돌하는 경우를 먼저 정한다. |
+| 음식과 절도 | [FoodCarry](../Assets/Marmot08/FoodCarry.cs)와 [PairFood](../Assets/Marmot08/PairFood.cs)의 획득 성공 경로를 구분한다. [RancherChase.TryProvoke](../Assets/Rancher04/RancherChase.cs)는 호출처가 없다. 추격을 연결할 때 목격 범위와 차폐, 내려놓은 음식 재획득, 다른 플레이어의 전달을 구분할 규칙이 필요하다. 아이 2명은 인사만 한다. |
+| 월드 | [VillageImport](../Assets/Resource/Building/Editor/VillageImport.cs), [PhysicsDoor](../Assets/Script/PhysicsDoor.cs), [Ladder](../Assets/Script/Ladder.cs)를 참고한다. 마을 리소스 제작과 빌드 씬 전체 배치 검증은 별개다. NPC와 물리 문은 2인 동기화 범위 밖이다. |
+| 2인 | [LocalMarmotPair](../Assets/Marmot08/LocalMarmotPair.cs), [MarmotPose](../Assets/Marmot08/MarmotPose.cs), PairFood, SteamPairLobby와 SteamPairTransport가 진입점이다. 자세·장식과 공유 물건의 소유권을 구분한다. [Steam 테스트 절차](SteamPair.md)는 같은 빌드의 두 PC에서 확인한다. |
+| 성장과 보상 | 밀알 18개와 무료 장식 28종이 있다. 포만도, 가격, 구매, 영구 저장, 승패 조건은 미확정이다. 아래 밀알 소유권과 게스트 재접속 규칙을 보존한다. |
+
+후속 제안은 박치기 발동과 타격, 절도 목격과 추격, 도주 결과와 보상 순이다. 팀이 확정한 일정은 아니다. 이동 변경 시 [Test-LocalPair.ps1](../Test-LocalPair.ps1), 음식·밀알·운동 변경 시 [Test-PairFood.ps1](../Test-PairFood.ps1)을 참고한다. 새 검증 결과에는 빌드 기준과 싱글, 로컬 2인, Steam 실기 중 확인한 범위를 기록한다.
+
 ## Unity 빌드·테스트 원칙 (사용자 지정)
 
 기존 `Library`와 셰이더 캐시를 재사용할 수 있도록 원본 프로젝트에서 작업한다. 빌드 전에 이 프로젝트가 Unity에 열려 있는지 확인한다.
