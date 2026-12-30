@@ -9,6 +9,7 @@ using UnityEngine.SceneManagement;
 // The cracked, solid section that stands where the village wall had its dog hole. The marmot breaks it with headbutts (MarmotHeadbutt).
 // It comes with SM_VillageWall_DogHole_2m.fbx (see BreakableWallImport), so every scene that uses that wall has it.
 // SM_Crate_Breakable.fbx gets it too, with its own numbers below: a crate breaks the same way as the wall.
+// The bare tree by the river (FellableTree) uses the counting and the sharing, with the wall's three headbutts.
 // shortcut: the headbutt is added when a scene loads, so the marmot prefab stays untouched while other work has it open;
 // put it on the prefab once that is free.
 public sealed partial class BreakableWall : MonoBehaviour
@@ -95,6 +96,8 @@ public sealed partial class BreakableWall : MonoBehaviour
     {
         hits = Mathf.Min(count, hitsToBreak);
         bool broken = hits >= hitsToBreak;
+        // A tree does not burst, it falls over.
+        if (TryGetComponent(out FellableTree tree)) { tree.Show(hits, broken, direction != Vector3.zero); return; }
         // A model with a damaged stage (the crate) shows it from the first hit on, also to someone who joined later.
         var damaged = System.Array.Find(GetComponentsInChildren<MeshCollider>(true), piece => piece.name.Contains("Damaged"));
         if (damaged && !damaged.gameObject.activeSelf)

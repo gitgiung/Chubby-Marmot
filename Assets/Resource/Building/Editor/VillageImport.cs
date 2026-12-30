@@ -49,6 +49,7 @@ class VillageImport : AssetPostprocessor
         }
         // 12-22: stone walls are flat now, the stones read from the normal map only; Blender uses strength 2 (FBX drops it)
         if (m.name.StartsWith("MAT_Rubble")) m.SetFloat("_BumpScale", 2f);
+        if (m.name.StartsWith("MAT_ForestHut")) m.SetFloat("_BumpScale", 1f); // some came out of Blender at 0.6; the other houses use 1
     }
 
     void OnPreprocessModel()
