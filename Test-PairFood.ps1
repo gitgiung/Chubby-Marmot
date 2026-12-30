@@ -9,7 +9,8 @@ $logs = Join-Path $PSScriptRoot 'Logs'
 function Start-FoodPeer([string]$role) {
     $log = Join-Path $logs "$target-food-$role.log"
     $options = @('-batchmode','-foodSmoke','-logFile',"`"$log`"")
-    if ($role -eq 'Host') { $options += '-marmotHost' } else { $options += '-marmotGuest' }
+    if ($role -eq 'Solo') { $options = @('-batchmode','-wheatSmoke','-logFile',"`"$log`"") }
+    elseif ($role -eq 'Host') { $options += '-marmotHost' } else { $options += '-marmotGuest' }
     if ($role -eq 'Rejoin') { $options += '-foodRejoin' }
     if (!$Graphics) { $options += '-nographics' }
     else { $options += @('-screen-fullscreen','0','-screen-width','800','-screen-height','500') }
@@ -20,7 +21,7 @@ function Wait-FoodPeer($process, [string]$role, [string]$expected) {
     if (!$process.WaitForExit(145000)) { throw "Timeout for $role" }
     $log = Join-Path $logs "$target-food-$role.log"
     $lines = Get-Content -LiteralPath $log
-    $lines | Select-String '^Food (first|consumed|passed|disconnect|timeout|guest)|Exception:|Error:' | ForEach-Object Line
+    $lines | Select-String '^Wheat passed|^Food (first|consumed|passed|disconnect|timeout|guest)|Exception:|Error:' | ForEach-Object Line
     if ($process.ExitCode -ne 0 -or !($lines -match $expected) -or ($lines -match 'Exception:|^Error:')) {
         throw "Food test failed for $role. See $log"
     }
@@ -29,6 +30,13 @@ function Wait-FoodPeer($process, [string]$role, [string]$expected) {
 
 $peers = @()
 try {
+    if (!$SteamBuild) {
+        $solo = Start-FoodPeer Solo
+        try { Wait-FoodPeer $solo Solo '^Wheat passed: solo' } finally {
+            if (!$solo.HasExited) { $solo.Kill() }
+            $solo.Dispose()
+        }
+    }
     $peers += Start-FoodPeer Host
     $peers += Start-FoodPeer Guest
     Wait-FoodPeer $peers[1] Guest '^Food guest disconnect ready'

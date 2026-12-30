@@ -11,7 +11,8 @@ public sealed class WheatSeeds : MonoBehaviour
     GUIStyle digits;
     string label = "0";
     float lastPickup = -10;
-    Vector3 pickupPoint;
+    const float FlightDuration = .44f;
+    float[] pickupTimes;
     uint taken, mine;
 
     public int Count { get; private set; }
@@ -32,6 +33,7 @@ public sealed class WheatSeeds : MonoBehaviour
             return;
         }
         grains = new Transform[points.Length];
+        pickupTimes = new float[points.Length];
         for (int i = 0; i < points.Length; ++i)
         {
             var obj = new GameObject($"Wheat {i + 1:00}");
@@ -90,8 +92,7 @@ public sealed class WheatSeeds : MonoBehaviour
             else if ((collected & bit) != 0) PeerCount++;
             if ((added & bit) != 0)
             {
-                pickupPoint = grains[i].position;
-                lastPickup = Time.unscaledTime;
+                pickupTimes[i] = lastPickup = Time.unscaledTime;
             }
             if (((taken ^ collected) & bit) != 0)
                 grains[i].gameObject.SetActive((collected & bit) == 0);
@@ -129,12 +130,21 @@ public sealed class WheatSeeds : MonoBehaviour
         GUI.DrawTexture(new Rect(target.x - size/2, target.y - size/2, size, size), icon);
         digits.fontSize = Mathf.RoundToInt((26 + 4*pop) * s);
         GUI.Label(new Rect(x + 48*s, y, 61*s, 47*s), label, digits);
-        if (age >= .44f || !Camera.main) return;
-        var projected = Camera.main.WorldToScreenPoint(pickupPoint);
-        if (projected.z <= 0) return;
-        float t = Mathf.SmoothStep(0, 1, age / .44f);
-        Vector2 pos = Vector2.Lerp(new Vector2(projected.x, Screen.height - projected.y), target, t);
-        pos.y -= Mathf.Sin(t * Mathf.PI) * 80*s;
-        GUI.DrawTexture(new Rect(pos.x - 18*s, pos.y - 18*s, 36*s, 36*s), icon);
+        if (age >= FlightDuration) return;
+        var view = Camera.main;
+        if (!view) return;
+        // Overlapping pickup radii can award two grains in the same frame.
+        for (int i = 0; i < grains.Length; ++i)
+        {
+            if ((mine & (1u << i)) == 0) continue;
+            float elapsed = Time.unscaledTime - pickupTimes[i];
+            if (elapsed >= FlightDuration) continue;
+            var projected = view.WorldToScreenPoint(grains[i].position);
+            if (projected.z <= 0) continue;
+            float t = Mathf.SmoothStep(0, 1, elapsed / FlightDuration);
+            Vector2 pos = Vector2.Lerp(new Vector2(projected.x, Screen.height - projected.y), target, t);
+            pos.y -= Mathf.Sin(t * Mathf.PI) * 80*s;
+            GUI.DrawTexture(new Rect(pos.x - 18*s, pos.y - 18*s, 36*s, 36*s), icon);
+        }
     }
 }
