@@ -21,6 +21,7 @@ public sealed class MarmotCamera : MonoBehaviour
     public bool MouseLookActive => mouseLook && isActiveAndEnabled;
     public float ScoutAmount { get; set; }
     internal Transform RideView { get; set; }
+    internal bool WatchingLesson { get; set; }
 
     void OnEnable()
     {
@@ -68,6 +69,7 @@ public sealed class MarmotCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        if (WatchingLesson) return;
         if (RideView)
         {
             var center = RideView.TransformPoint(new Vector3(0, 1.11f, 0));

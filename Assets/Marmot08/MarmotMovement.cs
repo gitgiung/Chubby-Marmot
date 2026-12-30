@@ -27,6 +27,17 @@ public sealed class MarmotMovement : MonoBehaviour
     internal double Clock => FoodSession?.Now ?? Time.timeAsDouble;
     public float Weight { get; private set; }
     public bool Riding { get; private set; }
+    public bool HasHeadbutt { get; internal set; }
+    internal bool WatchingLesson { get; private set; }
+
+    internal void SetWatchingLesson(bool watching)
+    {
+        WatchingLesson = watching;
+        if (orbit) orbit.WatchingLesson = watching;
+        if (!watching) return;
+        jumpUntil = -1f;
+        pushed = null;
+    }
     bool gaining, humanMeal, restoreMotor;
     InputAction interact;
     int obese, nibble;
@@ -78,7 +89,7 @@ public sealed class MarmotMovement : MonoBehaviour
         && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == HoldFood;
     bool chewing;
     bool simulatedInput;
-    bool AcceptInput => FoodSession == null || Application.isFocused || simulatedInput;
+    bool AcceptInput => !WatchingLesson && (FoodSession == null || Application.isFocused || simulatedInput);
 
     internal void StartPair(Vector3 start, bool simulate)
     {
@@ -547,6 +558,7 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void OnGUI()
     {
+        if (WatchingLesson) return;
         if (seeds) seeds.DrawCounter();
         if (!wheel || Weight <= 0 || Riding) return;
         if (CanRide)
