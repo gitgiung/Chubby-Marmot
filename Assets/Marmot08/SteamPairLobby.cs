@@ -8,7 +8,7 @@ using Match = Steamworks.SteamMatchmaking;
 
 public sealed class SteamPairLobby : MonoBehaviour
 {
-    const string Protocol = "Chubby-Marmot/food-2";
+    const string Protocol = "Chubby-Marmot/wheat-1";
     const string Key = "chubby_marmot_protocol";
     const EFriendFlags Friends = EFriendFlags.k_EFriendFlagImmediate;
     enum Stage { Offline, Menu, Creating, Joining, Host, Guest, Closing }

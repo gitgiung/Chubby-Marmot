@@ -1,5 +1,51 @@
 # 배부른 마멋 | 캐릭터와 플레이 인수인계
 
+## Unity 빌드·테스트 원칙 (사용자 지정)
+
+기존 `Library`와 셰이더 캐시를 재사용할 수 있도록 원본 프로젝트에서 작업한다. 빌드 전에 이 프로젝트가 Unity에 열려 있는지 확인한다.
+
+- **열려 있으면** 현재 에디터에서 직접 빌드하고 테스트한다. 같은 프로젝트에 배치 모드 에디터를 추가로 실행하지 않는다.
+- **닫혀 있으면** 원본 프로젝트 경로를 `-projectPath`로 지정해 배치 모드로 빌드하고 테스트한다.
+- **임시 사본은** 원본 에셋이나 설정을 손상시킬 위험이 큰 작업에만 사용한다. 에디터가 열려 있다는 이유만으로 사본을 만들지 않는다. 새 사본에서는 리소스 임포트와 셰이더 컴파일에 시간이 오래 걸릴 수 있다.
+
+## 2026-12-30 현재 상태와 이어갈 작업
+
+[SampleScene](../Assets/Scenes/SampleScene.unity)이 빌드 설정에서 활성화된 유일한 씬이다. 12월 29일 장식(`127b0d6`)과 밀 알(`3551387`) 커밋을 씬, 리소스, 스크립트와 대조했다. 아래 날짜별 기록의 미구현 표시와 체크리스트는 작성 당시 기준이다.
+
+### 밀 알
+
+- 시작 지점 주변에 18알이 있다. 마멋이 바닥 기준점에서 0.48m 안에 들어가면 버튼 없이 한 알당 1개를 얻는다. 음식을 든 상태에서도 획득할 수 있고 캣 휠 탑승 중에는 획득하지 않는다. 오른쪽 위에는 내 보유량만 표시한다. 여러 알을 연달아 얻어도 각 알이 따로 카운터로 날아가도록 수정했다.
+- [WheatSeeds](../Assets/Marmot08/WheatSeeds.cs)가 씬의 `Wheat Seeds` 아래에 [Kernel.fbx, Amber.mat, Grain.png](../Assets/Marmot08/Resources/Wheat/)를 이용해 밀 알과 HUD를 만든다. [Blender 원본](../Models/Wheat/Wheat.blend)과 [생성 스크립트](../Models/Wheat/build.py)가 있다. 재생성하면 원본, FBX, 아이콘을 덮어쓴다. 재질은 장식의 Dyes와 Finish를 참조한다.
+- 배치는 `points`의 로컬 X·Z 좌표로 정한다. 배열 순서가 양쪽의 공통 ID다. 현재 1~32개를 지원한다. 수량이나 순서를 바꾸면 양쪽 빌드와 [검사 코드](../Assets/Marmot08/PairFoodCheck.cs)의 배치 가정을 함께 갱신한다.
+- 싱글은 [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs), 2인은 호스트의 [PairFood](../Assets/Marmot08/PairFood.cs)가 판정한다. 같은 틱에 두 마멋이 닿으면 가까운 쪽이 얻고 동거리면 호스트가 얻는다. 한쪽이 얻은 밀 알은 양쪽 화면에서 사라진다. `Wheat.State.1`으로 전체 획득 상태와 게스트 소유분을 보낸다. 게스트 퇴장 시 게스트 몫만 다시 생성한다. 재접속한 게스트는 0개부터 시작한다.
+- 보유량은 `MarmotMovement.SeedCount`로 읽는다. 씬을 다시 시작하거나 방을 초기화하면 0개가 된다. 장식 구매, 가격, 영구 저장은 아직 정해지지 않았다. 장식 전환은 무료로 유지한다.
+
+### 장식 28종
+
+| 부위 | 다음 / 이전 | 종류 | Unity 메시 |
+| --- | --- | ---: | --- |
+| [머리](../Models/Headwear/README.md) | H / Shift + H | 9 | Hats.fbx |
+| [얼굴](../Models/Facewear/README.md) | F / Shift + F | 9 | Faces.fbx |
+| [등](../Models/Backwear/README.md) | B / Shift + B | 10 | Backs.fbx |
+
+세 부위는 독립적으로 순환하며 0번은 해제다. [MarmotHeadwear](../Assets/Marmot08/MarmotHeadwear.cs)가 머리·얼굴을, [MarmotBackwear](../Assets/Marmot08/MarmotBackwear.cs)가 등을 담당한다. [공용 리소스](../Assets/Marmot08/Resources/Headwear/)를 읽고 체형과 자세에 맞춰 장식을 움직인다. [MarmotPose](../Assets/Marmot08/MarmotPose.cs)가 세 번호를 전달한다. 현재 자세 메시지는 `Marmot.Pose.8`, Steam 로비 프로토콜은 `Chubby-Marmot/wheat-1`이다. 두 PC 모두 같은 빌드를 사용한다.
+
+### 12월 30일 검증과 실행 방법
+
+- Unity 6000.7.1f1 프로젝트 사본에서 Windows LocalPair를 빌드했다. [Test-PairFood.ps1](../Test-PairFood.ps1)은 싱글부터 검사하고 호스트·게스트·재접속 순으로 진행한다. 싱글에서 18알 전부 획득, 두 알 동시 획득, 중복 방지와 초기화를 통과했다. 같은 틱의 거리 우선·동거리 판정은 두 위치를 수집 함수에 직접 전달해 검사했다.
+- 실제 로컬 2프로세스에서 서로 다른 밀 알의 소유권과 숨김, 게스트 퇴장 시 복원, 재접속 시 호스트 소유분 유지와 게스트 0개를 확인했다. 음식 6종의 획득·전달·섭취 및 바게트와 쿠키 섭취 후 캣 휠 감량 검사도 통과했다.
+- 이 PC에서 `Builds/LocalPair/Marmot.exe`를 직접 열면 싱글, [Play-LocalPair.cmd](../Play-LocalPair.cmd)를 실행하면 2인이다. 빌드는 Git에서 제외된다. 다른 PC에서는 Unity의 Tools → Marmot → Build Local Pair (Windows)로 다시 빌드한다.
+- 그래픽을 켠 800×500 싱글 자동 검사도 통과했다. 다음에는 HUD로 날아가는 두 아이콘과 장식 조합을 화면에서 직접 확인하고 실제 Steam 두 PC에서 같은 밀 알을 향해 이동해 본다. 이번 검사에는 실기 Steam 통신과 화면 육안 검토가 포함되지 않았다.
+
+## 비만 마멋과 캣 휠
+
+- 비만 상태에서는 걷기·기어가기·사다리 속도와 점프 높이가 절반으로 줄고 질주가 잠긴다. SampleScene에서 보행은 1.1m/s, 점프 높이는 0.35m다. 캣 휠의 자동 달리기는 유지하며 감량을 마치고 하차하면 원래 이동 능력이 돌아온다.
+
+- SampleScene에서 쿠키나 바게트를 E로 줍고 Enter 또는 마우스 왼쪽 버튼으로 먹는다. 식사가 끝나면 약 0.5초 동안 살이 찐다. 새 인간 음식은 FoodPickup의 Human Food를 켠다.
+- 시작 지점 오른쪽, 황금 사과 옆 캣 휠 앞에서 빈손으로 땅에 서서 E 또는 게임패드 북쪽 버튼을 누른다. 자동으로 탑승해 걷고 달리며 감량한 뒤 약 12.5초 만에 내려온다. [탑승 직후](../Models/CatWheel/Unity-Before.png)와 [감량 완료](../Models/CatWheel/Unity-After.png)는 Windows 플레이어에서 촬영했다.
+- [마멋 메시](../Assets/Marmot08/Marmot08-Sploot.asset)에 기존 포복용 셰이프 키와 Obese, Nibble을 함께 넣었다. 식사 중에도 메시를 유지한다. [캣 휠 프리팹](../Assets/CatWheel/CatWheel.prefab)은 [Blender 주행 장면](../Models/CatWheel/WheelSlim.blend)의 30fps 골격 동작과 360프레임의 위치, 회전, 감량 데이터를 사용한다. Blender 수정은 Unity에 자동 반영되지 않는다.
+- 두 PC는 같은 버전으로 빌드한다. Marmot.Pose.8로 체형을 보내고 한 번에 한 명만 호스트 승인으로 탑승한다. Test-PairFood.ps1에서 호스트와 게스트의 감량 및 하차를 검사한다.
+
 2026-12-29 · Chubby-Marmot · Unity 6000.7.1f1 · URP · Input System · Blender 5.3.1
 
 ## 2026-12-29 엎드린 채 기어가기
@@ -59,7 +105,7 @@
 - 원본은 정점 11,700개, 삼각형 19,998개, 뼈 28개다. `Skin` 뒤의 Geometry Nodes 모디파이어 `Sploot_Rounded • Smooth seams`가 겹친 정점을 병합하고 커스텀 노멀과 날카로운 면·모서리 표시를 제거해 음영을 부드럽게 한다. 이 자세에서만 뷰포트·렌더에 켜지며 평가 결과는 정점 10,001개다. 원본 메시에 영구 적용하지 않는다.
 - 저장 후 다시 열어 7개 액션을 전환했다. `Sploot`의 정점 좌표가 보존됐고, `Idle`, `Walk`, `Rise`, `Look`, `Lower`에서는 두 자세 키가 0이며 보정 모디파이어도 꺼진다. 완성 자세에서 턱·배·네 발·꼬리의 최저 높이가 지면에 근접하고 서로 맞닿지 않는 삼각형끼리의 교차가 없음을 확인했다. 이는 전환 전 구간이나 Unity의 검증 결과가 아니다.
 
-## 다음 작업 체크리스트
+## 2026-12-28 당시 체크리스트
 
 아래 순서는 권장 진행 순서다. 입력 방식과 게임 규칙 등 미확정 사항은 구현 전에 결정한다.
 
@@ -86,7 +132,7 @@
 
 - 오늘 저장된 LocalPair·SteamPair 로그를 다시 대조했다. 두 빌드 모두 Host와 Rejoin에 `Food passed=True`가 기록됐고, Host와 Guest·Rejoin을 합친 기록에서 최초 획득·내려놓기·소비가 각각 6건씩 대응했다. LocalPair 양쪽에는 후방 음식 미강조·요청 거부 기록도 있다. SteamPair에서도 이 검사는 로컬 전송을 사용했다. 로그 재확인 당시 빌드나 테스트를 새로 실행하지 않았다.
 
-- 현재 Steam 프로토콜은 `Chubby-Marmot/food-2`다. 줍기 배속을 상대에게 전달하므로 두 PC 모두 새 빌드로 교체한다. [두 PC 사용법](SteamPair.md)을 참고한다.
+- 12월 28일 당시 Steam 프로토콜은 `Chubby-Marmot/food-2`였다. 줍기 배속을 상대에게 전달하므로 두 PC 모두 새 빌드로 교체한다. [두 PC 사용법](SteamPair.md)을 참고한다.
 - 마멋의 로컬 -X를 기준으로 수평 좌우 60도까지 선택하고 호스트에서도 같은 조건을 확인한다. 음식을 집을 때만 음식 이동과 기립 전환을 2배로 재생한다. 빈손 기립, 이동과 먹기 클립은 원래 속도다.
 - [PairFood](../Assets/Marmot08/PairFood.cs)는 6종의 고유한 초기 오브젝트 이름을 정렬해 음식 ID를 정한다. 같은 이름으로 여러 개를 놓는 경우 먼저 고유 ID를 부여해야 한다. 호스트가 소유권, 이전 상태 번호, 거리와 시야, 바닥을 확인하고 변경을 신뢰성 있는 메시지로 보낸다. 접속 시 전체 상태를 다시 보낸다.
 - E로 줍거나 내려놓는다. 다른 마멋이 내려놓은 음식을 E로 집어 전달받는다. 왼쪽 클릭 또는 Enter로 먹는다. 호스트 시간에 맞춰 세 번 베어 먹고 112프레임에 소비한다. 방을 초기화할 수 있게 멀티에서는 소비한 오브젝트를 숨긴다. 싱글에서는 기존처럼 삭제한다.
@@ -152,6 +198,8 @@
 4. 음식을 든 채 왼쪽 클릭 또는 Enter로 먹는다. 이동 중에는 먼저 앞발로 옮긴다. 먹는 동안 이동·점프·다른 상호작용을 막고, 세 번째 한입에 해당 물체를 한 번만 소비한다. 씹는 동작을 마치면 다시 조작할 수 있다.
 
 ### 플레이어의 먹기 동작과 소비 시점
+
+> 이후 플레이어는 Marmot08-Sploot의 Nibble을 사용한다. 아래 먹기용 메시 교체와 nibbleMesh 연결 설명은 12월 24일 버전에만 해당한다.
 
 구현 커밋은 `5720645`다. [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs)의 `IsEating`은 먹기 입력을 받아들인 순간부터 씹기를 마칠 때까지 참이다. **음식이 사라진 후에도 약 1.77초 동안 조작 제한이 이어진다.** 이 구간에는 `HeldFood`가 비어 있으므로 먹는 중인지 판단할 때는 `IsEating`을 확인한다.
 

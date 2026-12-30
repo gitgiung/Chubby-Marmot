@@ -20,6 +20,8 @@ public sealed class MarmotCamera : MonoBehaviour
     bool mouseLook;
     public bool MouseLookActive => mouseLook && isActiveAndEnabled;
     public float ScoutAmount { get; set; }
+    internal Transform RideView { get; set; }
+    internal bool WatchingLesson { get; set; }
 
     void OnEnable()
     {
@@ -67,6 +69,17 @@ public sealed class MarmotCamera : MonoBehaviour
 
     void LateUpdate()
     {
+        if (WatchingLesson) return;
+        if (RideView)
+        {
+            var center = RideView.TransformPoint(new Vector3(0, 1.11f, 0));
+            var eye = RideView.TransformPoint(new Vector3(1.03f, 1.75f, -3.52f));
+            float blend = 1 - Mathf.Exp(-8 * Time.deltaTime);
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, eye, blend),
+                Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(center - eye), blend));
+            focus = target.position + Vector3.up * focusHeight;
+            return;
+        }
         Vector2 delta = ReadLook();
         if (!target || Time.deltaTime <= 0) return;
 

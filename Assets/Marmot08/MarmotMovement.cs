@@ -19,9 +19,32 @@ public sealed class MarmotMovement : MonoBehaviour
     [SerializeField, Range(0.05f, 1)] float push = 0.2f;
 
     [SerializeField, Min(.1f)] float pickupReach = .76f;
-    [SerializeField] Mesh nibbleMesh;
+    [SerializeField] CatWheel wheel;
+    [SerializeField] WheatSeeds seeds;
+    internal WheatSeeds Seeds => seeds;
+    public int SeedCount => !seeds ? 0 : FoodSession?.Replica == this ? seeds.PeerCount : seeds.Count;
+    internal CatWheel Wheel => wheel;
+    internal double Clock => FoodSession?.Now ?? Time.timeAsDouble;
+    public float Weight { get; private set; }
+    public bool Riding { get; private set; }
+    public bool HasHeadbutt { get; internal set; }
+    internal bool WatchingLesson { get; private set; }
+
+    internal void SetWatchingLesson(bool watching)
+    {
+        WatchingLesson = watching;
+        if (orbit) orbit.WatchingLesson = watching;
+        if (!watching) return;
+        jumpUntil = -1f;
+        pushed = null;
+    }
+    bool gaining, humanMeal, restoreMotor;
+    InputAction interact;
+    int obese, nibble;
     SkinnedMeshRenderer body;
-    Mesh originalMesh;
+    internal MarmotBackwear Backwear { get; private set; }
+    internal MarmotFacewear Facewear { get; private set; }
+    internal MarmotHeadwear Headwear { get; private set; }
     AnimationClip meal;
     string foodName;
     float mealTime;
@@ -66,7 +89,7 @@ public sealed class MarmotMovement : MonoBehaviour
         && animator.GetCurrentAnimatorStateInfo(0).fullPathHash == HoldFood;
     bool chewing;
     bool simulatedInput;
-    bool AcceptInput => FoodSession == null || Application.isFocused || simulatedInput;
+    bool AcceptInput => !WatchingLesson && (FoodSession == null || Application.isFocused || simulatedInput);
 
     internal void StartPair(Vector3 start, bool simulate)
     {
@@ -97,7 +120,13 @@ public sealed class MarmotMovement : MonoBehaviour
         animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
         carry = new FoodCarry(transform);
         body = GetComponentInChildren<SkinnedMeshRenderer>();
+        Backwear = new MarmotBackwear(body);
+        Facewear = new MarmotFacewear(body);
+        Headwear = new MarmotHeadwear(body);
         rounded = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Rounded") : -1;
+        obese = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Obese") : -1;
+        nibble = body && body.sharedMesh ? body.sharedMesh.GetBlendShapeIndex("Nibble") : -1;
+        interact = InputSystem.actions.FindAction("Player/Interact", true);
         eat = InputSystem.actions.FindAction("Player/Attack", true);
         spawn = transform.position;
         move = InputSystem.actions.FindAction("Player/Move", true);
@@ -124,10 +153,21 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void Update()
     {
+        if (AcceptInput && Keyboard.current is Keyboard keys)
+        {
+            if (keys.hKey.wasPressedThisFrame) Headwear.Cycle(keys.shiftKey.isPressed, Weight);
+            if (keys.bKey.wasPressedThisFrame) Backwear.Cycle(keys.shiftKey.isPressed, Weight);
+            if (keys.fKey.wasPressedThisFrame) Facewear.Cycle(keys.shiftKey.isPressed, Weight);
+        }
         float dt = Time.deltaTime;
-        if (dt <= 0 || !motor.enabled) return;
+        if (dt <= 0 || Riding || !motor.enabled) return;
+        if (gaining)
+        {
+            SetWeight(Mathf.MoveTowards(Weight, 1, dt * 2));
+            gaining = Weight < 1;
+        }
         if (AcceptInput && !IsEating && HeldFood && grounded && HeldFood.EatingClip &&
-            body && nibbleMesh && eat.WasPressedThisFrame() &&
+            body && nibble >= 0 && eat.WasPressedThisFrame() &&
             (eat.activeControl?.device is not Mouse || (orbit && orbit.MouseLookActive)))
         {
             if (FoodSession != null) FoodSession.Request(HeldFood, PairFood.Action.Eat);
@@ -141,6 +181,12 @@ public sealed class MarmotMovement : MonoBehaviour
             : animator.GetCurrentAnimatorStateInfo(0);
         int id = pose.fullPathHash;
         bool low = blocked || id == SplootDown || id == Sploot || id == Crawl || id == SplootUp;
+        if (!low && CanRide && AcceptInput && interact.WasPressedThisFrame())
+        {
+            if (FoodSession != null) FoodSession.RequestRide();
+            else wheel.Begin(this, Clock);
+            return;
+        }
         Ladder ladder = low ? null : FindLadder();
         // Walking away from its foot is plain walking (leaning ladders also count as ground, so the height decides).
         if (ladder && grounded && transform.position.y < ladder.Bottom + 0.5f &&
@@ -151,6 +197,10 @@ public sealed class MarmotMovement : MonoBehaviour
             transform.rotation = Quaternion.RotateTowards(transform.rotation,
                 Quaternion.LookRotation(facing) * Quaternion.Euler(0, 90, 0), turnSpeed * dt);
 
+        bool obeseNow = Weight > 0f;
+        float mobility = obeseNow ? .5f : 1f;
+        // Height is proportional to the square of takeoff speed.
+        float launchSpeed = Mathf.Sqrt(2f * gravity * jumpHeight * mobility);
         if (blocked) jumpUntil = -1f;
         else if (AcceptInput && !IsEating && jump.WasPressedThisFrame()) jumpUntil = Time.time + 0.12f;
         if (grounded || ladder)
@@ -158,7 +208,7 @@ public sealed class MarmotMovement : MonoBehaviour
             verticalSpeed = -1f;
             if (Time.time <= jumpUntil)
             {
-                verticalSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
+                verticalSpeed = launchSpeed;
                 jumpUntil = -1f;
                 ladder = null;
                 ladderFrom = Time.time + 0.4f;
@@ -167,8 +217,8 @@ public sealed class MarmotMovement : MonoBehaviour
 
         float rise = (verticalSpeed - gravity * dt * 0.5f) * dt;
         verticalSpeed -= gravity * dt;
-        bool sprinting = !low && sprint.IsPressed();
-        float moveSpeed = low ? crawlSpeed : sprinting ? runSpeed : speed;
+        bool sprinting = !obeseNow && !low && sprint.IsPressed();
+        float moveSpeed = (low ? crawlSpeed : sprinting ? runSpeed : speed) * mobility;
         if (id == SplootDown || id == SplootUp) moveSpeed = 0f;
         walk = moveSpeed * direction;
         // As fast along a slope as on the flat, or steep stairs are climbed nearly twice as fast.
@@ -179,7 +229,7 @@ public sealed class MarmotMovement : MonoBehaviour
         if (ladder)
         {
             // Towards the ladder is up, away is down, sideways is sideways. Without input it holds on.
-            Vector3 climb = climbSpeed * (ladder.transform.up * Vector3.Dot(direction, facing.normalized) +
+            Vector3 climb = climbSpeed * mobility * (ladder.transform.up * Vector3.Dot(direction, facing.normalized) +
                 ladder.transform.right * Vector3.Dot(direction, ladder.transform.right));
             walk = Vector3.ProjectOnPlane(climb, Vector3.up);
             rise = climb.y * dt;
@@ -227,7 +277,6 @@ public sealed class MarmotMovement : MonoBehaviour
         // Sample the in-place pose by vertical speed. The motor owns all travel.
         if (!grounded && !ladder)
         {
-            float launchSpeed = Mathf.Sqrt(2f * gravity * jumpHeight);
             float phase = 0.5f - 0.5f * verticalSpeed / Mathf.Max(launchSpeed, 0.01f);
             animator.SetFloat(JumpPhase, Mathf.Clamp01(phase));
             if (!airborne) animator.CrossFadeInFixedTime(Jump, 0.045f, 0, 0f);
@@ -342,6 +391,7 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void OnDisable()
     {
+        if (Riding && !gameObject.activeInHierarchy && wheel && wheel.Rider == this) wheel.Finish(false);
         if (motor && normalHeight > 0) FitCapsule(0);
         if (animator) animator.speed = 1f;
         carry?.ClearFocus();
@@ -392,6 +442,29 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void LateUpdate()
     {
+        UpdateBody();
+        if (FoodSession == null && seeds && !Riding) seeds.Collect(transform.position, null);
+        if (FoodSession == null) AnimateAccessories();
+    }
+
+    internal void AnimateAccessories()
+    {
+        if ((Headwear.Selected == 0 && Facewear.Selected == 0 && Backwear.Selected == 0) || !animator.isActiveAndEnabled) return;
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        int pose = state.fullPathHash;
+        float speed = Riding || pose == Run ? 1f : pose == Walk ? .55f : pose == Crawl ? .3f : 0;
+        float bite = IsEating && nibble >= 0 ? Mathf.Clamp01(body.GetBlendShapeWeight(nibble) * .01f) : 0;
+        float time = (float)(Clock % 5400);
+        if (!Riding) Backwear.Animate(time, Time.deltaTime, speed, pose == Jump, Weight);
+        Facewear.Animate(time, bite);
+        Headwear.Animate(time, Time.deltaTime, speed, !Riding && pose == Jump, bite);
+    }
+
+    void UpdateBody()
+    {
+        if (Riding) return;
+        SetWeight(Weight);
         // Sample the blended pose, including interrupted transitions, before the pair early return.
         if (motor.enabled && rounded >= 0)
             FitCapsule(meal ? 0f : body.GetBlendShapeWeight(rounded) * .01f);
@@ -418,13 +491,13 @@ public sealed class MarmotMovement : MonoBehaviour
 
     void StartMeal()
     {
+        humanMeal = HeldFood.HumanFood;
         animator.speed = 1f;
         meal = HeldFood.EatingClip;
         mealTime = 0;
         foodName = HeldFood.name;
         HeldFood.name = HeldFood.EatingRoot;
-        originalMesh = body.sharedMesh;
-        body.sharedMesh = nibbleMesh;
+        SetWeight(Weight);
         meal.SampleAnimation(gameObject, 0);
     }
 
@@ -438,10 +511,65 @@ public sealed class MarmotMovement : MonoBehaviour
             meal.SampleAnimation(gameObject, 0);
             HeldFood.name = foodName;
         }
-        if (body) body.sharedMesh = originalMesh;
+        if (nibble >= 0) body.SetBlendShapeWeight(nibble, 0);
+        if (!HeldFood && humanMeal && FoodSession == null) GainWeight();
         meal = null;
+        SetWeight(Weight);
         if (!HeldFood && animator.isActiveAndEnabled)
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
+    }
+
+    internal void GainWeight() => gaining = true;
+
+    internal void SetWeight(float value)
+    {
+        float previous = Weight;
+        Weight = Mathf.Clamp01(value);
+        if (previous != Weight)
+        {
+            Headwear.Fit(Weight);
+            Facewear.Fit(Weight);
+        }
+        if (obese >= 0) body.SetBlendShapeWeight(obese, Weight * 100);
+    }
+
+    bool CanRide => wheel && !wheel.Busy && Weight >= 1 && grounded && !HeldFood &&
+        !IsEating && motor.height >= normalHeight && wheel.InReach(transform.position);
+
+    internal void SetRiding(bool value)
+    {
+        Riding = value;
+        gaining = false;
+        // The Steam overlay can temporarily disable local input during the ride.
+        if (value) restoreMotor = motor.enabled;
+        if (!restoreMotor) return;
+        motor.enabled = !value;
+        carry.ClearFocus();
+        idleTime = verticalSpeed = 0;
+        walk = slip = Vector3.zero;
+        jumpUntil = -1f;
+        manualScout = airborne = grounded = false;
+        animator.speed = 1;
+        animator.SetBool(Moving, false);
+        animator.SetBool(Running, false);
+        if (animator.isActiveAndEnabled) animator.Play(Idle, 0, 0);
+        if (orbit) orbit.RideView = value ? wheel.transform : null;
+    }
+
+    void OnGUI()
+    {
+        if (WatchingLesson) return;
+        if (seeds) seeds.DrawCounter();
+        if (!wheel || Weight <= 0 || Riding) return;
+        if (CanRide)
+        {
+            GUI.Box(new Rect(Screen.width * .5f - 80, Screen.height - 88, 160, 30), "E / Y   캣 휠 타기");
+            return;
+        }
+        Vector3 screen = view.GetComponent<Camera>().WorldToScreenPoint(wheel.transform.TransformPoint(Vector3.up * 2.55f));
+        if (screen.z > 0)
+            GUI.Box(new Rect(screen.x - 68, Screen.height - screen.y - 30, 136, 26),
+                wheel.Busy ? "캣 휠 사용 중" : "캣 휠");
     }
 
     void UpdateCrawl(AnimatorStateInfo pose, bool moving, bool blocked)

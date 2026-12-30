@@ -196,6 +196,7 @@ MonoBehaviour:
   muzzleOffset: 0.016
   eatingClip: {fileID: 7400000, guid: 221a46ee814bd11419bdd947f0849f53, type: 2}
   eatingRoot: HeldBaguette
+  humanFood: 1
 --- !u!1 &7590602200080208757
 GameObject:
   m_ObjectHideFlags: 0

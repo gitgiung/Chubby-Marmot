@@ -7,7 +7,7 @@ using UnityEngine;
 // snapshot on entry. A revision prevents delayed input from acting on a re-dropped item.
 public sealed class PairFood
 {
-    internal enum Action { Take, Drop, Eat }
+    internal enum Action { Take, Drop, Eat, Ride }
     enum Phase { Ground, Held, Eating, Chewing, Gone }
 
     struct RequestData : INetworkSerializeByMemcpy
@@ -26,6 +26,13 @@ public sealed class PairFood
 
     const string RequestMessage = "Food.Request.1";
     const string StateMessage = "Food.State.1";
+    const string SeedMessage = "Wheat.State.1";
+    struct SeedSnapshot : INetworkSerializeByMemcpy
+    {
+        public uint taken, guest;
+    }
+    readonly WheatSeeds seeds;
+    internal MarmotMovement Replica => actors[host ? 1 : 0];
     readonly NetworkManager network;
     readonly bool host;
     readonly MarmotMovement[] actors;
@@ -37,7 +44,14 @@ public sealed class PairFood
     MarmotPose guestPose;
     bool hasGuestPose;
     int initialized;
-    double Now => network.ServerTime.Time;
+    internal double Now => network.ServerTime.Time;
+    const string RideMessage = "Marmot.Wheel.1";
+    struct Ride : INetworkSerializeByMemcpy
+    {
+        public int actor;
+        public double start;
+    }
+    CatWheel Wheel => actors[0].Wheel;
 
     internal PairFood(NetworkManager network, bool host, MarmotMovement local, MarmotMovement remote)
     {
@@ -45,6 +59,8 @@ public sealed class PairFood
         this.host = host;
         actors = host ? new[] { local, remote } : new[] { remote, local };
         local.FoodSession = remote.FoodSession = this;
+        seeds = local.Seeds;
+        if (seeds) seeds.Apply(0, 0);
         foods = UnityEngine.Object.FindObjectsByType<FoodPickup>();
         // SampleScene has one uniquely named instance per food. Cache IDs before reparenting
         // and before the eating clips temporarily rename their targets.
@@ -59,7 +75,12 @@ public sealed class PairFood
             states[i] = new State { id = i, owner = -1, position = homes[i], revision = host ? 1 : 0 };
         }
         if (host) network.CustomMessagingManager.RegisterNamedMessageHandler(RequestMessage, ReceiveRequest);
-        else network.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, ReceiveState);
+        else
+        {
+            network.CustomMessagingManager.RegisterNamedMessageHandler(StateMessage, ReceiveState);
+            network.CustomMessagingManager.RegisterNamedMessageHandler(RideMessage, ReceiveRide);
+            network.CustomMessagingManager.RegisterNamedMessageHandler(SeedMessage, ReceiveSeeds);
+        }
     }
 
     internal void Connect(ulong id)
@@ -67,6 +88,19 @@ public sealed class PairFood
         connected = true;
         peer = id;
         if (host) foreach (var item in states) Send(StateMessage, item);
+        if (host && seeds) SendSeeds();
+        if (host && Wheel && Wheel.Busy)
+            Send(RideMessage, new Ride { actor = 0, start = Wheel.StartTime });
+    }
+
+    void SendSeeds() => Send(SeedMessage, new SeedSnapshot { taken = seeds.Taken, guest = seeds.PeerSeeds });
+
+    void ReceiveSeeds(ulong sender, FastBufferReader reader)
+    {
+        if (!connected || sender != peer || !seeds ||
+            reader.Length - reader.Position != FastBufferWriter.GetWriteSize<SeedSnapshot>()) return;
+        reader.ReadValueSafe(out SeedSnapshot state);
+        seeds.Apply(state.taken, state.guest);
     }
 
     void Send<T>(string message, T value) where T : unmanaged, INetworkSerializeByMemcpy
@@ -74,6 +108,21 @@ public sealed class PairFood
         using var writer = new FastBufferWriter(FastBufferWriter.GetWriteSize<T>(), Allocator.Temp);
         writer.WriteValueSafe(value);
         network.CustomMessagingManager.SendNamedMessage(message, peer, writer, NetworkDelivery.ReliableSequenced);
+    }
+
+    internal void RequestRide()
+    {
+        var request = new RequestData { action = Action.Ride };
+        if (host) Decide(0, request);
+        else if (connected) Send(RequestMessage, request);
+    }
+
+    void ReceiveRide(ulong sender, FastBufferReader reader)
+    {
+        if (!connected || sender != peer || !Wheel || reader.Length - reader.Position != FastBufferWriter.GetWriteSize<Ride>()) return;
+        reader.ReadValueSafe(out Ride ride);
+        if ((uint)ride.actor <= 1 && Math.Abs(ride.start - Now) < 14)
+            Wheel.Begin(actors[ride.actor], ride.start);
     }
 
     internal void Request(FoodPickup food, Action action)
@@ -100,10 +149,21 @@ public sealed class PairFood
 
     void Decide(int actor, RequestData request)
     {
+        var player = actors[actor];
+        if (player.Riding || player.IsEating || !player.gameObject.activeInHierarchy) return;
+        if (request.action == Action.Ride)
+        {
+            var pos = actor == 0 ? player.transform.position : guestPose.position;
+            if (!Wheel || Wheel.Busy || player.HeldFood || player.Weight < 1 || !Wheel.InReach(pos) ||
+                (actor == 0 ? !player.OnGround : !hasGuestPose || !Ground(pos, .08f, out _))) return;
+            double start = Now;
+            Wheel.Begin(player, start);
+            if (connected) Send(RideMessage, new Ride { actor = actor, start = start });
+            return;
+        }
         if ((uint)request.id >= states.Length) return;
         var item = states[request.id];
-        var player = actors[actor];
-        if (item.revision != request.revision || player.IsEating || !player.gameObject.activeInHierarchy) return;
+        if (item.revision != request.revision) return;
         // Presentation is interpolated one tick behind the latest known guest position.
         Vector3 position = actor == 0 ? player.transform.position : guestPose.position;
         var right = actor == 0 ? player.transform.right : Quaternion.Euler(0, guestPose.yaw, 0) * Vector3.right;
@@ -173,6 +233,8 @@ public sealed class PairFood
     {
         var previous = states[item.id];
         var food = foods[item.id];
+        if (item.phase == Phase.Gone && previous.owner >= 0 && food.HumanFood)
+            actors[previous.owner].GainWeight();
         if (previous.owner != item.owner)
         {
             if (previous.owner >= 0) actors[previous.owner].ReleaseFood(item.position);
@@ -187,6 +249,12 @@ public sealed class PairFood
 
     internal void Tick()
     {
+        if (host && seeds)
+        {
+            Vector3? local = actors[0].Riding ? null : actors[0].transform.position;
+            Vector3? guest = connected && hasGuestPose && !actors[1].Riding ? guestPose.position : null;
+            if (seeds.Collect(local, guest) && connected) SendSeeds();
+        }
         double now = Now;
         for (int i = 0; i < states.Length; ++i)
         {
@@ -216,7 +284,9 @@ public sealed class PairFood
     internal void Disconnect()
     {
         connected = false;
+        if (Wheel && Wheel.Busy && (!host || Wheel.Rider == actors[1])) Wheel.Finish(false);
         if (!host) return;
+        if (seeds) seeds.ReleaseGuest();
         foreach (var state in states)
         {
             if (state.owner != 1) continue;
@@ -232,8 +302,12 @@ public sealed class PairFood
 
     internal void Reset()
     {
+        if (Wheel && Wheel.Busy) Wheel.Finish(false);
         connected = false;
         network.CustomMessagingManager?.UnregisterNamedMessageHandler(host ? RequestMessage : StateMessage);
+        if (!host) network.CustomMessagingManager?.UnregisterNamedMessageHandler(RideMessage);
+        if (!host) network.CustomMessagingManager?.UnregisterNamedMessageHandler(SeedMessage);
+        if (seeds) seeds.Apply(0, 0);
         for (int i = 0; i < foods.Length; i++)
         {
             if (!foods[i]) continue;

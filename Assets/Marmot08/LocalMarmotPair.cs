@@ -8,11 +8,12 @@ using UnityEngine;
 
 public sealed class LocalMarmotPair : MonoBehaviour
 {
-    const string Message = "Marmot.Pose.2";
+    const string Message = "Marmot.Pose.8";
     const float Interval = 1f / 30;
     NetworkManager network;
     PairFood food;
     Animator local, remote;
+    MarmotMovement localActor, remoteActor;
     bool host, connected, received;
     ulong peer;
     string status;
@@ -60,6 +61,8 @@ public sealed class LocalMarmotPair : MonoBehaviour
         player.StartPair(player.transform.position + view.transform.right * (host ? -.65f : .65f), smoke);
         local = player.GetComponent<Animator>();
         var copy = Instantiate(player);
+        localActor = player;
+        remoteActor = copy;
         copy.name = host ? "Guest" : "Host";
         copy.enabled = false;
         copy.GetComponent<CharacterController>().enabled = false;
@@ -116,6 +119,9 @@ public sealed class LocalMarmotPair : MonoBehaviour
         if (!network.IsListening) return;
         if (connected) SyncPose();
         food?.Tick();
+        // Sample both players after the shared food animation, including the input-disabled peer.
+        localActor.AnimateAccessories();
+        if (received) remoteActor.AnimateAccessories();
     }
 
     void SyncPose()

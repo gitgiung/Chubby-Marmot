@@ -1,0 +1,2296 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &932947497464821546
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 608647790088551066}
+  - component: {fileID: 2744635472450324260}
+  - component: {fileID: 4607736192178230249}
+  - component: {fileID: 8701530705403632521}
+  - component: {fileID: 6467245851482547420}
+  m_Layer: 0
+  m_Name: CatWheel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &608647790088551066
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932947497464821546}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.712766, y: 0.712766, z: 0.712766}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8695530665985288796}
+  - {fileID: 856101271115811612}
+  - {fileID: 5136896835988074306}
+  - {fileID: 5108236374957432069}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2744635472450324260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932947497464821546}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 749244741ec94b038693026a14cb2408, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CatWheel
+  drum: {fileID: 856101271115811612}
+  leftRollers: {fileID: 5136896835988074306}
+  rightRollers: {fileID: 5108236374957432069}
+  ride: {fileID: -623603649343465320, guid: febf822af57a9744899456c19069fe49, type: 3}
+  frames:
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 0.2223608
+    weight: 1
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 0.4447216
+    weight: 0.99880296
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 0.66708237
+    weight: 0.9976059
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 0.8894432
+    weight: 0.9964089
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1.111804
+    weight: 0.99521184
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1.3341647
+    weight: 0.9940148
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1.5565256
+    weight: 0.99281776
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1.7788864
+    weight: 0.9916208
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 2.0012472
+    weight: 0.99042374
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 2.223608
+    weight: 0.9892267
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 2.4459686
+    weight: 0.98802966
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 2.6683295
+    weight: 0.9868326
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 2.8906903
+    weight: 0.9856356
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 3.1130512
+    weight: 0.98443854
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 3.335412
+    weight: 0.9832415
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 3.5577729
+    weight: 0.98204446
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 3.7801337
+    weight: 0.9808474
+  - position: {x: -0.046995908, y: 0.41316682, z: -0}
+    yaw: 0
+    pitch: -0.8024364
+    spin: 4.002519
+    weight: 0.9796504
+  - position: {x: -0.046963383, y: 0.41317126, z: -0}
+    yaw: 0
+    pitch: -0.80478495
+    spin: 4.2251005
+    weight: 0.9784533
+  - position: {x: -0.04689888, y: 0.4131801, z: -0}
+    yaw: 0
+    pitch: -0.8094428
+    spin: 4.4480705
+    weight: 0.97725594
+  - position: {x: -0.04680296, y: 0.41319326, z: -0}
+    yaw: 0
+    pitch: -0.8163688
+    spin: 4.6716185
+    weight: 0.97605836
+  - position: {x: -0.0466762, y: 0.4132106, z: -0}
+    yaw: 0
+    pitch: -0.8255219
+    spin: 4.89593
+    weight: 0.9748605
+  - position: {x: -0.046519168, y: 0.41323212, z: -0}
+    yaw: 0
+    pitch: -0.83686113
+    spin: 5.121188
+    weight: 0.97366214
+  - position: {x: -0.046332426, y: 0.41325772, z: -0}
+    yaw: 0
+    pitch: -0.8503454
+    spin: 5.3475714
+    weight: 0.9724633
+  - position: {x: -0.04611655, y: 0.41328728, z: -0}
+    yaw: 0
+    pitch: -0.8659336
+    spin: 5.5752544
+    weight: 0.97126395
+  - position: {x: -0.0458721, y: 0.41332075, z: -0}
+    yaw: 0
+    pitch: -0.8835847
+    spin: 5.8044114
+    weight: 0.97006387
+  - position: {x: -0.045599654, y: 0.4133581, z: -0}
+    yaw: 0
+    pitch: -0.9032576
+    spin: 6.0352097
+    weight: 0.96886307
+  - position: {x: -0.045299776, y: 0.41339916, z: -0}
+    yaw: 0
+    pitch: -0.92491144
+    spin: 6.2678146
+    weight: 0.9676615
+  - position: {x: -0.04497303, y: 0.41344392, z: -0}
+    yaw: 0
+    pitch: -0.948505
+    spin: 6.502388
+    weight: 0.966459
+  - position: {x: -0.044619996, y: 0.4134923, z: -0}
+    yaw: 0
+    pitch: -0.97399724
+    spin: 6.7390885
+    weight: 0.96525556
+  - position: {x: -0.04424123, y: 0.41354418, z: -0}
+    yaw: 0
+    pitch: -1.0013472
+    spin: 6.978071
+    weight: 0.9640511
+  - position: {x: -0.04383731, y: 0.4135995, z: -0}
+    yaw: 0
+    pitch: -1.0305136
+    spin: 7.2194877
+    weight: 0.9628456
+  - position: {x: -0.0434088, y: 0.4136582, z: -0}
+    yaw: 0
+    pitch: -1.0614557
+    spin: 7.463486
+    weight: 0.961639
+  - position: {x: -0.042956267, y: 0.4137202, z: -0}
+    yaw: 0
+    pitch: -1.0941323
+    spin: 7.7102103
+    weight: 0.9604311
+  - position: {x: -0.042480286, y: 0.4137854, z: -0}
+    yaw: 0
+    pitch: -1.1285022
+    spin: 7.9598036
+    weight: 0.9592219
+  - position: {x: -0.041981418, y: 0.41385373, z: -0}
+    yaw: 0
+    pitch: -1.1645247
+    spin: 8.212401
+    weight: 0.95801145
+  - position: {x: -0.041460235, y: 0.41392514, z: -0}
+    yaw: 0
+    pitch: -1.2021583
+    spin: 8.468141
+    weight: 0.9567995
+  - position: {x: -0.040917307, y: 0.4139995, z: -0}
+    yaw: 0
+    pitch: -1.2413622
+    spin: 8.728719
+    weight: 0.9555855
+  - position: {x: -0.0403532, y: 0.41407678, z: -0}
+    yaw: 0
+    pitch: -1.2820954
+    spin: 9.0083685
+    weight: 0.9543629
+  - position: {x: -0.039768487, y: 0.41415688, z: -0}
+    yaw: 0
+    pitch: -1.324317
+    spin: 9.325249
+    weight: 0.9531238
+  - position: {x: -0.039163727, y: 0.4142397, z: -0}
+    yaw: 0
+    pitch: -1.3679854
+    spin: 9.698896
+    weight: 0.9518594
+  - position: {x: -0.0385395, y: 0.41432524, z: -0}
+    yaw: 0
+    pitch: -1.41306
+    spin: 10.150041
+    weight: 0.9505605
+  - position: {x: -0.037896365, y: 0.41441333, z: -0}
+    yaw: 0
+    pitch: -1.4594995
+    spin: 10.700396
+    weight: 0.9492175
+  - position: {x: -0.0372349, y: 0.41450393, z: -0}
+    yaw: 0
+    pitch: -1.5072631
+    spin: 11.372411
+    weight: 0.94782025
+  - position: {x: -0.036555663, y: 0.41459697, z: -0}
+    yaw: 0
+    pitch: -1.5563096
+    spin: 12.188984
+    weight: 0.9463587
+  - position: {x: -0.03585923, y: 0.4146924, z: -0}
+    yaw: 0
+    pitch: -1.6065979
+    spin: 13.173138
+    weight: 0.9448225
+  - position: {x: -0.035146166, y: 0.41479006, z: -0}
+    yaw: 0
+    pitch: -1.6580869
+    spin: 14.347659
+    weight: 0.94320154
+  - position: {x: -0.034417044, y: 0.41488996, z: -0}
+    yaw: 0
+    pitch: -1.7107358
+    spin: 15.734702
+    weight: 0.941486
+  - position: {x: -0.033672426, y: 0.41499195, z: -0}
+    yaw: 0
+    pitch: -1.7645034
+    spin: 17.355345
+    weight: 0.93966645
+  - position: {x: -0.032912888, y: 0.41509598, z: -0}
+    yaw: 0
+    pitch: -1.8193486
+    spin: 19.229122
+    weight: 0.9377342
+  - position: {x: -0.03213899, y: 0.41520202, z: -0}
+    yaw: 0
+    pitch: -1.8752304
+    spin: 21.373507
+    weight: 0.93568146
+  - position: {x: -0.031351306, y: 0.4153099, z: -0}
+    yaw: 0
+    pitch: -1.9321077
+    spin: 23.803371
+    weight: 0.9335016
+  - position: {x: -0.030550405, y: 0.41541964, z: -0}
+    yaw: 0
+    pitch: -1.9899396
+    spin: 26.530413
+    weight: 0.9311895
+  - position: {x: -0.029736852, y: 0.41553107, z: -0}
+    yaw: 0
+    pitch: -2.0486848
+    spin: 29.562542
+    weight: 0.9287415
+  - position: {x: -0.02891122, y: 0.41564417, z: -0}
+    yaw: 0
+    pitch: -2.1083026
+    spin: 32.903236
+    weight: 0.92615616
+  - position: {x: -0.028074075, y: 0.41575885, z: -0}
+    yaw: 0
+    pitch: -2.1687515
+    spin: 36.550915
+    weight: 0.9234342
+  - position: {x: -0.027225984, y: 0.41587502, z: -0}
+    yaw: 0
+    pitch: -2.2299907
+    spin: 40.498222
+    weight: 0.9205788
+  - position: {x: -0.026367517, y: 0.41599262, z: -0}
+    yaw: 0
+    pitch: -2.291979
+    spin: 44.731365
+    weight: 0.9175961
+  - position: {x: -0.025499245, y: 0.41611156, z: -0}
+    yaw: 0
+    pitch: -2.3546758
+    spin: 49.229366
+    weight: 0.9144955
+  - position: {x: -0.024621733, y: 0.41623178, z: -0}
+    yaw: 0
+    pitch: -2.4180393
+    spin: 53.963406
+    weight: 0.9112899
+  - position: {x: -0.023735551, y: 0.41635317, z: -0}
+    yaw: 0
+    pitch: -2.4820292
+    spin: 58.896053
+    weight: 0.9079958
+  - position: {x: -0.022841267, y: 0.41647568, z: -0}
+    yaw: 0
+    pitch: -2.5466042
+    spin: 63.980568
+    weight: 0.9046341
+  - position: {x: -0.021939449, y: 0.4165992, z: -0}
+    yaw: 0
+    pitch: -2.6117227
+    spin: 69.16255
+    weight: 0.901229
+  - position: {x: -0.021030668, y: 0.4167237, z: -0}
+    yaw: 0
+    pitch: -2.6773443
+    spin: 74.42579
+    weight: 0.89778775
+  - position: {x: -0.020115491, y: 0.41684908, z: -0}
+    yaw: 0
+    pitch: -2.743428
+    spin: 79.77085
+    weight: 0.89431006
+  - position: {x: -0.019194486, y: 0.41697523, z: -0}
+    yaw: 0
+    pitch: -2.8099322
+    spin: 85.198265
+    weight: 0.8907957
+  - position: {x: -0.018268222, y: 0.41710213, z: -0}
+    yaw: 0
+    pitch: -2.8768163
+    spin: 90.70849
+    weight: 0.8872445
+  - position: {x: -0.017337266, y: 0.41722965, z: -0}
+    yaw: 0
+    pitch: -2.9440389
+    spin: 96.301956
+    weight: 0.8836562
+  - position: {x: -0.01640219, y: 0.41735774, z: -0}
+    yaw: 0
+    pitch: -3.0115592
+    spin: 101.97903
+    weight: 0.88003075
+  - position: {x: -0.015463561, y: 0.4174863, z: -0}
+    yaw: 0
+    pitch: -3.0793362
+    spin: 107.74002
+    weight: 0.87636787
+  - position: {x: -0.014521947, y: 0.4176153, z: -0}
+    yaw: 0
+    pitch: -3.1473286
+    spin: 113.5852
+    weight: 0.8726675
+  - position: {x: -0.013577916, y: 0.41774464, z: -0}
+    yaw: 0
+    pitch: -3.2154956
+    spin: 119.514786
+    weight: 0.8689296
+  - position: {x: -0.0126320375, y: 0.4178742, z: -0}
+    yaw: 0
+    pitch: -3.2837958
+    spin: 125.528946
+    weight: 0.865154
+  - position: {x: -0.01168488, y: 0.41800395, z: -0}
+    yaw: 0
+    pitch: -3.3521886
+    spin: 131.6278
+    weight: 0.86134076
+  - position: {x: -0.010737011, y: 0.4181338, z: -0}
+    yaw: 0
+    pitch: -3.4206326
+    spin: 137.81139
+    weight: 0.85748976
+  - position: {x: -0.009789001, y: 0.41826364, z: -0}
+    yaw: 0
+    pitch: -3.4890869
+    spin: 144.07974
+    weight: 0.853601
+  - position: {x: -0.008841417, y: 0.41839346, z: -0}
+    yaw: 0
+    pitch: -3.5575104
+    spin: 150.43283
+    weight: 0.8496745
+  - position: {x: -0.007894828, y: 0.41852313, z: -0}
+    yaw: 0
+    pitch: -3.625862
+    spin: 156.87054
+    weight: 0.8457104
+  - position: {x: -0.006949802, y: 0.4186526, z: -0}
+    yaw: 0
+    pitch: -3.694101
+    spin: 163.39275
+    weight: 0.8417086
+  - position: {x: -0.0060069086, y: 0.41878176, z: -0}
+    yaw: 0
+    pitch: -3.7621856
+    spin: 169.99925
+    weight: 0.8376693
+  - position: {x: -0.005066715, y: 0.41891053, z: -0}
+    yaw: 0
+    pitch: -3.8300755
+    spin: 176.68983
+    weight: 0.8335926
+  - position: {x: -0.004129791, y: 0.4190389, z: -0}
+    yaw: 0
+    pitch: -3.8977294
+    spin: 183.46419
+    weight: 0.8294786
+  - position: {x: -0.003196705, y: 0.4191667, z: -0}
+    yaw: 0
+    pitch: -3.9651058
+    spin: 190.32196
+    weight: 0.82532746
+  - position: {x: -0.0022680245, y: 0.4192939, z: -0}
+    yaw: 0
+    pitch: -4.032164
+    spin: 197.26276
+    weight: 0.82113934
+  - position: {x: -0.0013443191, y: 0.41942045, z: -0}
+    yaw: 0
+    pitch: -4.0988636
+    spin: 204.28615
+    weight: 0.81691444
+  - position: {x: -0.00042615668, y: 0.41954625, z: -0}
+    yaw: 0
+    pitch: -4.1651626
+    spin: 211.39163
+    weight: 0.812653
+  - position: {x: 0.0004858939, y: 0.41967118, z: -0}
+    yaw: 0
+    pitch: -4.2310205
+    spin: 218.57867
+    weight: 0.8083552
+  - position: {x: 0.0013912641, y: 0.4197952, z: -0}
+    yaw: 0
+    pitch: -4.296396
+    spin: 225.84665
+    weight: 0.8040215
+  - position: {x: 0.0022893855, y: 0.41991824, z: -0}
+    yaw: 0
+    pitch: -4.3612475
+    spin: 233.19493
+    weight: 0.7996519
+  - position: {x: 0.0031796896, y: 0.4200402, z: -0}
+    yaw: 0
+    pitch: -4.4255347
+    spin: 240.62282
+    weight: 0.79524696
+  - position: {x: 0.0040616076, y: 0.420161, z: -0}
+    yaw: 0
+    pitch: -4.489217
+    spin: 248.12958
+    weight: 0.7908069
+  - position: {x: 0.0049345717, y: 0.42028058, z: -0}
+    yaw: 0
+    pitch: -4.5522523
+    spin: 255.71436
+    weight: 0.7863321
+  - position: {x: 0.005798012, y: 0.42039886, z: -0}
+    yaw: 0
+    pitch: -4.6146
+    spin: 263.37634
+    weight: 0.78182286
+  - position: {x: 0.0066513615, y: 0.42051575, z: -0}
+    yaw: 0
+    pitch: -4.6762185
+    spin: 271.11462
+    weight: 0.7772797
+  - position: {x: 0.0074940505, y: 0.4206312, z: -0}
+    yaw: 0
+    pitch: -4.7370677
+    spin: 278.92825
+    weight: 0.772703
+  - position: {x: 0.008325512, y: 0.4207451, z: -0}
+    yaw: 0
+    pitch: -4.7971067
+    spin: 286.81622
+    weight: 0.76809317
+  - position: {x: 0.009145174, y: 0.42085737, z: -0}
+    yaw: 0
+    pitch: -4.856293
+    spin: 294.7775
+    weight: 0.76345074
+  - position: {x: 0.0099524725, y: 0.42096797, z: -0}
+    yaw: 0
+    pitch: -4.9145865
+    spin: 302.81094
+    weight: 0.7587761
+  - position: {x: 0.010746836, y: 0.42107677, z: -0}
+    yaw: 0
+    pitch: -4.9719467
+    spin: 310.9154
+    weight: 0.75407
+  - position: {x: 0.011527697, y: 0.42118374, z: -0}
+    yaw: 0
+    pitch: -5.0283313
+    spin: 319.0897
+    weight: 0.74933267
+  - position: {x: 0.012294486, y: 0.4212888, z: -0}
+    yaw: 0
+    pitch: -5.0836997
+    spin: 327.33252
+    weight: 0.7445649
+  - position: {x: 0.013046636, y: 0.42139181, z: -0}
+    yaw: 0
+    pitch: -5.138011
+    spin: 335.6426
+    weight: 0.7397672
+  - position: {x: 0.013783578, y: 0.4214928, z: -0}
+    yaw: 0
+    pitch: -5.1912246
+    spin: 344.01862
+    weight: 0.7349401
+  - position: {x: 0.014504742, y: 0.42159155, z: -0}
+    yaw: 0
+    pitch: -5.243299
+    spin: 352.45905
+    weight: 0.7300843
+  - position: {x: 0.015209561, y: 0.4216881, z: -0}
+    yaw: 0
+    pitch: -5.2941923
+    spin: 360.96252
+    weight: 0.7252005
+  - position: {x: 0.015897466, y: 0.42178234, z: -0}
+    yaw: 0
+    pitch: -5.343865
+    spin: 369.5275
+    weight: 0.7202893
+  - position: {x: 0.01656789, y: 0.4218742, z: -0}
+    yaw: 0
+    pitch: -5.3922753
+    spin: 378.15244
+    weight: 0.71535134
+  - position: {x: 0.01722026, y: 0.42196354, z: -0}
+    yaw: 0
+    pitch: -5.439382
+    spin: 386.8357
+    weight: 0.7103875
+  - position: {x: 0.017854013, y: 0.42205036, z: -0}
+    yaw: 0
+    pitch: -5.485144
+    spin: 395.5756
+    weight: 0.70539844
+  - position: {x: 0.018468577, y: 0.42213455, z: -0}
+    yaw: 0
+    pitch: -5.529521
+    spin: 404.37048
+    weight: 0.70038486
+  - position: {x: 0.019063383, y: 0.42221603, z: -0}
+    yaw: 0
+    pitch: -5.572471
+    spin: 413.21854
+    weight: 0.6953476
+  - position: {x: 0.019637866, y: 0.42229474, z: -0}
+    yaw: 0
+    pitch: -5.613953
+    spin: 422.11795
+    weight: 0.69028753
+  - position: {x: 0.020191455, y: 0.42237055, z: -0}
+    yaw: 0
+    pitch: -5.653927
+    spin: 431.06686
+    weight: 0.68520534
+  - position: {x: 0.020723581, y: 0.42244345, z: -0}
+    yaw: 0
+    pitch: -5.692351
+    spin: 440.06332
+    weight: 0.68010205
+  - position: {x: 0.021233676, y: 0.42251334, z: -0}
+    yaw: 0
+    pitch: -5.729184
+    spin: 449.1054
+    weight: 0.67497844
+  - position: {x: 0.021721173, y: 0.42258012, z: -0}
+    yaw: 0
+    pitch: -5.7643857
+    spin: 458.1911
+    weight: 0.6698354
+  - position: {x: 0.0221855, y: 0.42264372, z: -0}
+    yaw: 0
+    pitch: -5.7979136
+    spin: 467.31827
+    weight: 0.66467386
+  - position: {x: 0.022626093, y: 0.42270407, z: -0}
+    yaw: 0
+    pitch: -5.829728
+    spin: 476.48486
+    weight: 0.6594948
+  - position: {x: 0.023042379, y: 0.4227611, z: -0}
+    yaw: 0
+    pitch: -5.8597875
+    spin: 485.6887
+    weight: 0.6542992
+  - position: {x: 0.023433793, y: 0.42281473, z: -0}
+    yaw: 0
+    pitch: -5.888051
+    spin: 494.9275
+    weight: 0.649088
+  - position: {x: 0.023799764, y: 0.42286485, z: -0}
+    yaw: 0
+    pitch: -5.9144773
+    spin: 504.199
+    weight: 0.64386225
+  - position: {x: 0.024139727, y: 0.42291144, z: -0}
+    yaw: 0
+    pitch: -5.9390254
+    spin: 513.501
+    weight: 0.63862294
+  - position: {x: 0.024453107, y: 0.42295435, z: -0}
+    yaw: 0
+    pitch: -5.961654
+    spin: 522.8309
+    weight: 0.6333711
+  - position: {x: 0.024739342, y: 0.42299357, z: -0}
+    yaw: 0
+    pitch: -5.982322
+    spin: 532.18646
+    weight: 0.62810796
+  - position: {x: 0.02499786, y: 0.42302898, z: -0}
+    yaw: 0
+    pitch: -6.00099
+    spin: 541.56506
+    weight: 0.6228345
+  - position: {x: 0.025228094, y: 0.4230605, z: -0}
+    yaw: 0
+    pitch: -6.0176144
+    spin: 550.9643
+    weight: 0.61755186
+  - position: {x: 0.025429474, y: 0.4230881, z: -0}
+    yaw: 0
+    pitch: -6.032156
+    spin: 560.3816
+    weight: 0.61226124
+  - position: {x: 0.025601432, y: 0.42311165, z: -0}
+    yaw: 0
+    pitch: -6.044573
+    spin: 569.81415
+    weight: 0.60696375
+  - position: {x: 0.0257434, y: 0.4231311, z: -0}
+    yaw: 0
+    pitch: -6.054824
+    spin: 579.25946
+    weight: 0.6016606
+  - position: {x: 0.02585481, y: 0.42314637, z: -0}
+    yaw: 0
+    pitch: -6.0628686
+    spin: 588.7147
+    weight: 0.59635305
+  - position: {x: 0.025935093, y: 0.42315736, z: -0}
+    yaw: 0
+    pitch: -6.068666
+    spin: 598.1772
+    weight: 0.5910423
+  - position: {x: 0.025983678, y: 0.423164, z: -0}
+    yaw: 0
+    pitch: -6.072174
+    spin: 607.644
+    weight: 0.58572954
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 617.11224
+    weight: 0.5804162
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 626.58044
+    weight: 0.57510287
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 636.0487
+    weight: 0.5697895
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 645.51697
+    weight: 0.56447613
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 654.9852
+    weight: 0.5591628
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 664.4535
+    weight: 0.5538494
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 673.9217
+    weight: 0.54853606
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 683.39
+    weight: 0.5432227
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 692.8582
+    weight: 0.5379094
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 702.3265
+    weight: 0.532596
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 711.79474
+    weight: 0.52728266
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 721.26294
+    weight: 0.5219693
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 730.73126
+    weight: 0.5166559
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 740.19946
+    weight: 0.5113426
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 749.66766
+    weight: 0.50602925
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 759.136
+    weight: 0.5007159
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 768.6042
+    weight: 0.49540254
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 778.0725
+    weight: 0.49008918
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 787.5407
+    weight: 0.48477584
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 797.009
+    weight: 0.47946247
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 806.47723
+    weight: 0.4741491
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 815.94543
+    weight: 0.46883577
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 825.41376
+    weight: 0.4635224
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 834.88196
+    weight: 0.45820907
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 844.3502
+    weight: 0.4528957
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 853.8185
+    weight: 0.44758233
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 863.2867
+    weight: 0.442269
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 872.75494
+    weight: 0.43695563
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 882.2232
+    weight: 0.4316423
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 891.69147
+    weight: 0.42632893
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 901.1597
+    weight: 0.4210156
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 910.628
+    weight: 0.41570222
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 920.0962
+    weight: 0.41038886
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 929.5645
+    weight: 0.4050755
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 939.03265
+    weight: 0.39976218
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 948.501
+    weight: 0.39444882
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 957.96924
+    weight: 0.38913545
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 967.4375
+    weight: 0.38382208
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 976.9057
+    weight: 0.37850875
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 986.37396
+    weight: 0.37319538
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 995.8422
+    weight: 0.367882
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1005.3104
+    weight: 0.3625687
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1014.7787
+    weight: 0.35725534
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1024.247
+    weight: 0.35194197
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1033.7152
+    weight: 0.3466286
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1043.1835
+    weight: 0.34131527
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1052.6517
+    weight: 0.3360019
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1062.12
+    weight: 0.33068854
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1071.5881
+    weight: 0.32537523
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1081.0564
+    weight: 0.32006186
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1090.5248
+    weight: 0.3147485
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1099.9929
+    weight: 0.30943516
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1109.4612
+    weight: 0.3041218
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1118.9294
+    weight: 0.29880843
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1128.3977
+    weight: 0.29349506
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1137.866
+    weight: 0.28818175
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1147.3342
+    weight: 0.2828684
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1156.8025
+    weight: 0.277555
+  - position: {x: 0.026, y: 0.42316625, z: -0}
+    yaw: 0
+    pitch: -6.073353
+    spin: 1166.2706
+    weight: 0.27224168
+  - position: {x: 0.025992794, y: 0.42316526, z: -0}
+    yaw: 0
+    pitch: -6.072832
+    spin: 1175.7383
+    weight: 0.2669286
+  - position: {x: 0.025935648, y: 0.42315745, z: -0}
+    yaw: 0
+    pitch: -6.068706
+    spin: 1185.2008
+    weight: 0.2616178
+  - position: {x: 0.025822628, y: 0.42314196, z: -0}
+    yaw: 0
+    pitch: -6.060545
+    spin: 1194.6532
+    weight: 0.2563115
+  - position: {x: 0.025655067, y: 0.423119, z: -0}
+    yaw: 0
+    pitch: -6.0484457
+    spin: 1204.0906
+    weight: 0.2510119
+  - position: {x: 0.025434295, y: 0.42308876, z: -0}
+    yaw: 0
+    pitch: -6.0325036
+    spin: 1213.5083
+    weight: 0.24572106
+  - position: {x: 0.02516164, y: 0.42305142, z: -0}
+    yaw: 0
+    pitch: -6.0128164
+    spin: 1222.9016
+    weight: 0.24044107
+  - position: {x: 0.024838435, y: 0.42300713, z: -0}
+    yaw: 0
+    pitch: -5.989478
+    spin: 1232.2659
+    weight: 0.23517397
+  - position: {x: 0.02446601, y: 0.4229561, z: -0}
+    yaw: 0
+    pitch: -5.962586
+    spin: 1241.597
+    weight: 0.22992167
+  - position: {x: 0.024045693, y: 0.42289853, z: -0}
+    yaw: 0
+    pitch: -5.9322352
+    spin: 1250.8906
+    weight: 0.22468609
+  - position: {x: 0.023578817, y: 0.42283458, z: -0}
+    yaw: 0
+    pitch: -5.898523
+    spin: 1260.1423
+    weight: 0.2194691
+  - position: {x: 0.02306671, y: 0.42276442, z: -0}
+    yaw: 0
+    pitch: -5.8615446
+    spin: 1269.3484
+    weight: 0.21427251
+  - position: {x: 0.022510704, y: 0.42268828, z: -0}
+    yaw: 0
+    pitch: -5.8213964
+    spin: 1278.5046
+    weight: 0.20909804
+  - position: {x: 0.02191213, y: 0.42260626, z: -0}
+    yaw: 0
+    pitch: -5.778174
+    spin: 1287.6074
+    weight: 0.20394742
+  - position: {x: 0.021272315, y: 0.42251864, z: -0}
+    yaw: 0
+    pitch: -5.731974
+    spin: 1296.653
+    weight: 0.19882225
+  - position: {x: 0.020592593, y: 0.4224255, z: -0}
+    yaw: 0
+    pitch: -5.6828923
+    spin: 1305.6377
+    weight: 0.19372417
+  - position: {x: 0.019874291, y: 0.42232713, z: -0}
+    yaw: 0
+    pitch: -5.6310253
+    spin: 1314.5582
+    weight: 0.18865465
+  - position: {x: 0.019118741, y: 0.42222363, z: -0}
+    yaw: 0
+    pitch: -5.5764685
+    spin: 1323.4113
+    weight: 0.18361521
+  - position: {x: 0.018327275, y: 0.4221152, z: -0}
+    yaw: 0
+    pitch: -5.5193176
+    spin: 1332.1935
+    weight: 0.17860729
+  - position: {x: 0.01750122, y: 0.42200205, z: -0}
+    yaw: 0
+    pitch: -5.4596696
+    spin: 1340.9019
+    weight: 0.1736322
+  - position: {x: 0.016641907, y: 0.42188433, z: -0}
+    yaw: 0
+    pitch: -5.39762
+    spin: 1349.5333
+    weight: 0.16869137
+  - position: {x: 0.015750669, y: 0.42176223, z: -0}
+    yaw: 0
+    pitch: -5.3332653
+    spin: 1358.0852
+    weight: 0.16378601
+  - position: {x: 0.014828834, y: 0.42163596, z: -0}
+    yaw: 0
+    pitch: -5.2667007
+    spin: 1366.5547
+    weight: 0.15891734
+  - position: {x: 0.013877732, y: 0.42150566, z: -0}
+    yaw: 0
+    pitch: -5.1980233
+    spin: 1374.9391
+    weight: 0.1540865
+  - position: {x: 0.012898694, y: 0.42137155, z: -0}
+    yaw: 0
+    pitch: -5.127329
+    spin: 1383.236
+    weight: 0.14929466
+  - position: {x: 0.01189305, y: 0.4212338, z: -0}
+    yaw: 0
+    pitch: -5.054713
+    spin: 1391.4429
+    weight: 0.14454284
+  - position: {x: 0.010862131, y: 0.42109257, z: -0}
+    yaw: 0
+    pitch: -4.980272
+    spin: 1399.5577
+    weight: 0.13983205
+  - position: {x: 0.009807266, y: 0.42094806, z: -0}
+    yaw: 0
+    pitch: -4.9041014
+    spin: 1407.5781
+    weight: 0.13516329
+  - position: {x: 0.008729787, y: 0.42080048, z: -0}
+    yaw: 0
+    pitch: -4.826298
+    spin: 1415.5022
+    weight: 0.13053739
+  - position: {x: 0.007631022, y: 0.42064995, z: -0}
+    yaw: 0
+    pitch: -4.7469583
+    spin: 1423.328
+    weight: 0.12595524
+  - position: {x: 0.006512304, y: 0.4204967, z: -0}
+    yaw: 0
+    pitch: -4.6661777
+    spin: 1431.054
+    weight: 0.1214176
+  - position: {x: 0.005374961, y: 0.4203409, z: -0}
+    yaw: 0
+    pitch: -4.584052
+    spin: 1438.6782
+    weight: 0.1169252
+  - position: {x: 0.0042203246, y: 0.42018273, z: -0}
+    yaw: 0
+    pitch: -4.5006776
+    spin: 1446.199
+    weight: 0.11247884
+  - position: {x: 0.003049725, y: 0.42002237, z: -0}
+    yaw: 0
+    pitch: -4.4161506
+    spin: 1453.6154
+    weight: 0.10807904
+  - position: {x: 0.0018644918, y: 0.41986004, z: -0}
+    yaw: 0
+    pitch: -4.330567
+    spin: 1460.9255
+    weight: 0.103726424
+  - position: {x: 0.00066595594, y: 0.41969582, z: -0}
+    yaw: 0
+    pitch: -4.244023
+    spin: 1468.1288
+    weight: 0.0994215
+  - position: {x: -0.0005445526, y: 0.41953, z: -0}
+    yaw: 0
+    pitch: -4.156614
+    spin: 1475.2236
+    weight: 0.09516478
+  - position: {x: -0.0017657034, y: 0.41936272, z: -0}
+    yaw: 0
+    pitch: -4.068436
+    spin: 1482.2095
+    weight: 0.09095663
+  - position: {x: -0.0029961662, y: 0.4191942, z: -0}
+    yaw: 0
+    pitch: -3.9795864
+    spin: 1489.0851
+    weight: 0.08679751
+  - position: {x: -0.004234611, y: 0.41902453, z: -0}
+    yaw: 0
+    pitch: -3.8901603
+    spin: 1495.85
+    weight: 0.08268768
+  - position: {x: -0.005479707, y: 0.41885397, z: -0}
+    yaw: 0
+    pitch: -3.800254
+    spin: 1502.5037
+    weight: 0.07862738
+  - position: {x: -0.0067301244, y: 0.41868266, z: -0}
+    yaw: 0
+    pitch: -3.7099633
+    spin: 1509.0455
+    weight: 0.0746169
+  - position: {x: -0.007984532, y: 0.41851085, z: -0}
+    yaw: 0
+    pitch: -3.6193848
+    spin: 1515.4753
+    weight: 0.07065629
+  - position: {x: -0.009241601, y: 0.41833863, z: -0}
+    yaw: 0
+    pitch: -3.5286138
+    spin: 1521.7925
+    weight: 0.066745795
+  - position: {x: -0.0105, y: 0.41816625, z: -0}
+    yaw: 0
+    pitch: -3.4377468
+    spin: 1527.9973
+    weight: 0.062885314
+  - position: {x: -0.011758399, y: 0.41799387, z: -0}
+    yaw: 0
+    pitch: -3.3468797
+    spin: 1534.0896
+    weight: 0.059074994
+  - position: {x: -0.013015468, y: 0.41782168, z: -0}
+    yaw: 0
+    pitch: -3.256109
+    spin: 1540.0695
+    weight: 0.05531469
+  - position: {x: -0.014269875, y: 0.41764984, z: -0}
+    yaw: 0
+    pitch: -3.1655302
+    spin: 1545.9371
+    weight: 0.051604304
+  - position: {x: -0.015520293, y: 0.41747853, z: -0}
+    yaw: 0
+    pitch: -3.0752397
+    spin: 1551.6931
+    weight: 0.047943693
+  - position: {x: -0.01676539, y: 0.41730797, z: -0}
+    yaw: 0
+    pitch: -2.9853332
+    spin: 1557.3376
+    weight: 0.044332657
+  - position: {x: -0.018003834, y: 0.41713834, z: -0}
+    yaw: 0
+    pitch: -2.8959072
+    spin: 1562.8716
+    weight: 0.04077091
+  - position: {x: -0.019234296, y: 0.41696978, z: -0}
+    yaw: 0
+    pitch: -2.8070574
+    spin: 1568.2954
+    weight: 0.037258152
+  - position: {x: -0.020455448, y: 0.4168025, z: -0}
+    yaw: 0
+    pitch: -2.71888
+    spin: 1573.6101
+    weight: 0.033793956
+  - position: {x: -0.021665957, y: 0.41663668, z: -0}
+    yaw: 0
+    pitch: -2.6314714
+    spin: 1578.8165
+    weight: 0.03037802
+  - position: {x: -0.022864493, y: 0.4164725, z: -0}
+    yaw: 0
+    pitch: -2.544927
+    spin: 1583.8978
+    weight: 0.027017744
+  - position: {x: -0.024049725, y: 0.41631013, z: -0}
+    yaw: 0
+    pitch: -2.459343
+    spin: 1588.7651
+    weight: 0.02375278
+  - position: {x: -0.025220325, y: 0.41614977, z: -0}
+    yaw: 0
+    pitch: -2.374816
+    spin: 1593.3419
+    weight: 0.020617088
+  - position: {x: -0.02637496, y: 0.4159916, z: -0}
+    yaw: 0
+    pitch: -2.2914417
+    spin: 1597.5726
+    weight: 0.017635532
+  - position: {x: -0.027512304, y: 0.4158358, z: -0}
+    yaw: 0
+    pitch: -2.2093158
+    spin: 1601.4205
+    weight: 0.014824407
+  - position: {x: -0.028631022, y: 0.41568255, z: -0}
+    yaw: 0
+    pitch: -2.128535
+    spin: 1604.8647
+    weight: 0.012192959
+  - position: {x: -0.029729787, y: 0.41553205, z: -0}
+    yaw: 0
+    pitch: -2.049195
+    spin: 1607.8995
+    weight: 0.009743815
+  - position: {x: -0.030807266, y: 0.41538444, z: -0}
+    yaw: 0
+    pitch: -1.9713919
+    spin: 1610.5308
+    weight: 0.0074743484
+  - position: {x: -0.031862132, y: 0.41523993, z: -0}
+    yaw: 0
+    pitch: -1.895222
+    spin: 1612.7745
+    weight: 0.0053773583
+  - position: {x: -0.03289305, y: 0.41509873, z: -0}
+    yaw: 0
+    pitch: -1.820781
+    spin: 1614.6552
+    weight: 0.0034420916
+  - position: {x: -0.033898693, y: 0.41496095, z: -0}
+    yaw: 0
+    pitch: -1.748165
+    spin: 1616.2031
+    weight: 0.0016548772
+  - position: {x: -0.034877732, y: 0.41482684, z: -0}
+    yaw: 0
+    pitch: -1.6774702
+    spin: 1617.4539
+    weight: 0
+  - position: {x: -0.035828833, y: 0.41469654, z: -0}
+    yaw: 0
+    pitch: -1.6087927
+    spin: 1618.4458
+    weight: 0
+  - position: {x: -0.03675067, y: 0.41457027, z: -0}
+    yaw: 0
+    pitch: -1.5422285
+    spin: 1619.2189
+    weight: 0
+  - position: {x: -0.03764191, y: 0.41444817, z: -0}
+    yaw: 0
+    pitch: -1.4778736
+    spin: 1619.8137
+    weight: 0
+  - position: {x: -0.03850122, y: 0.41433048, z: -0}
+    yaw: 0
+    pitch: -1.415824
+    spin: 1620.2701
+    weight: 0
+  - position: {x: -0.039327275, y: 0.41421732, z: -0}
+    yaw: 0
+    pitch: -1.356176
+    spin: 1620.6267
+    weight: 0
+  - position: {x: -0.040118743, y: 0.4141089, z: -0}
+    yaw: 0
+    pitch: -1.2990254
+    spin: 1620.9192
+    weight: 0
+  - position: {x: -0.04087429, y: 0.4140054, z: -0}
+    yaw: 0
+    pitch: -1.2444683
+    spin: 1621.1807
+    weight: 0
+  - position: {x: -0.041592594, y: 0.413907, z: -0}
+    yaw: 0
+    pitch: -1.1926011
+    spin: 1621.4355
+    weight: 0
+  - position: {x: -0.042272314, y: 0.4138139, z: -0}
+    yaw: 0
+    pitch: -1.1435194
+    spin: 1621.6864
+    weight: 0
+  - position: {x: -0.04291213, y: 0.41372624, z: -0}
+    yaw: 0
+    pitch: -1.0973194
+    spin: 1621.9333
+    weight: 0
+  - position: {x: -0.043510705, y: 0.41364425, z: -0}
+    yaw: 0
+    pitch: -1.0540973
+    spin: 1622.1769
+    weight: 0
+  - position: {x: -0.044066712, y: 0.41356808, z: -0}
+    yaw: 0
+    pitch: -1.013949
+    spin: 1622.4169
+    weight: 0
+  - position: {x: -0.044578817, y: 0.41349792, z: -0}
+    yaw: 0
+    pitch: -0.9769706
+    spin: 1622.6537
+    weight: 0
+  - position: {x: -0.045045692, y: 0.41343397, z: -0}
+    yaw: 0
+    pitch: -0.9432583
+    spin: 1622.8866
+    weight: 0
+  - position: {x: -0.04546601, y: 0.4133764, z: -0}
+    yaw: 0
+    pitch: -0.91290796
+    spin: 1623.1119
+    weight: 0
+  - position: {x: -0.045838434, y: 0.41332537, z: -0}
+    yaw: 0
+    pitch: -0.88601565
+    spin: 1623.3268
+    weight: 0
+  - position: {x: -0.04616164, y: 0.4132811, z: -0}
+    yaw: 0
+    pitch: -0.8626776
+    spin: 1623.5289
+    weight: 0
+  - position: {x: -0.046434294, y: 0.41324374, z: -0}
+    yaw: 0
+    pitch: -0.8429896
+    spin: 1623.7162
+    weight: 0
+  - position: {x: -0.046655066, y: 0.4132135, z: -0}
+    yaw: 0
+    pitch: -0.827048
+    spin: 1623.8873
+    weight: 0
+  - position: {x: -0.046822626, y: 0.41319054, z: -0}
+    yaw: 0
+    pitch: -0.8149487
+    spin: 1624.0411
+    weight: 0
+  - position: {x: -0.046935648, y: 0.41317508, z: -0}
+    yaw: 0
+    pitch: -0.8067877
+    spin: 1624.1769
+    weight: 0
+  - position: {x: -0.046992794, y: 0.41316724, z: -0}
+    yaw: 0
+    pitch: -0.80266124
+    spin: 1624.2946
+    weight: 0
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1624.3938
+    weight: 0
+  - position: {x: -0.047, y: 0.41316625, z: -0}
+    yaw: 0
+    pitch: -0.80214095
+    spin: 1624.4752
+    weight: 0
+  - position: {x: -0.047, y: 0.41315892, z: -0.000039698607}
+    yaw: 0.04129206
+    pitch: -0.80165106
+    spin: 1624.5396
+    weight: 0
+  - position: {x: -0.047, y: 0.41307864, z: -0.00047457553}
+    yaw: 0.4936244
+    pitch: -0.7962844
+    spin: 1624.5878
+    weight: 0
+  - position: {x: -0.047, y: 0.41291514, z: -0.0013601921}
+    yaw: 1.4147885
+    pitch: -0.78535527
+    spin: 1624.6215
+    weight: 0
+  - position: {x: -0.047, y: 0.41267505, z: -0.0026606326}
+    yaw: 2.7674272
+    pitch: -0.7693071
+    spin: 1624.6427
+    weight: 0
+  - position: {x: -0.047, y: 0.41236502, z: -0.004339982}
+    yaw: 4.5141835
+    pitch: -0.74858284
+    spin: 1624.654
+    weight: 0
+  - position: {x: -0.047, y: 0.4119917, z: -0.006362324}
+    yaw: 6.6177
+    pitch: -0.72362584
+    spin: 1624.6583
+    weight: 0
+  - position: {x: -0.047, y: 0.41156164, z: -0.008691744}
+    yaw: 9.040621
+    pitch: -0.69487935
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.41108152, z: -0.011292326}
+    yaw: 11.745586
+    pitch: -0.66278654
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.410558, z: -0.014128154}
+    yaw: 14.695241
+    pitch: -0.62779063
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40999764, z: -0.017163314}
+    yaw: 17.852228
+    pitch: -0.59033483
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40940714, z: -0.02036189}
+    yaw: 21.179192
+    pitch: -0.5508624
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.4087931, z: -0.023687964}
+    yaw: 24.638771
+    pitch: -0.5098165
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40816215, z: -0.027105624}
+    yaw: 28.193611
+    pitch: -0.46764043
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40752092, z: -0.030578952}
+    yaw: 31.806355
+    pitch: -0.4247774
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40687603, z: -0.034072034}
+    yaw: 35.439648
+    pitch: -0.38167053
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40623415, z: -0.037548956}
+    yaw: 39.056126
+    pitch: -0.33876318
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40560186, z: -0.040973797}
+    yaw: 42.61844
+    pitch: -0.29649845
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40498582, z: -0.044310648}
+    yaw: 46.089222
+    pitch: -0.25531963
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40439266, z: -0.047523588}
+    yaw: 49.43113
+    pitch: -0.21566992
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.403829, z: -0.050576705}
+    yaw: 52.606792
+    pitch: -0.17799252
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.4033015, z: -0.053434085}
+    yaw: 55.57886
+    pitch: -0.14273068
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40281674, z: -0.056059808}
+    yaw: 58.309982
+    pitch: -0.11032761
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.4023814, z: -0.05841796}
+    yaw: 60.762783
+    pitch: -0.08122652
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40200207, z: -0.060472626}
+    yaw: 62.89992
+    pitch: -0.055870645
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40168542, z: -0.06218789}
+    yaw: 64.68404
+    pitch: -0.034703203
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40143803, z: -0.06352784}
+    yaw: 66.077774
+    pitch: -0.0181674
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.047, y: 0.40126657, z: -0.06445655}
+    yaw: 67.043755
+    pitch: -0.006706472
+    spin: 1624.6588
+    weight: 0
+  - position: {x: -0.01575, y: 0.4311822, z: -0.13868812}
+    yaw: 67.544655
+    pitch: -0.0007636311
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.0155, y: 0.45383298, z: -0.2125}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.04675, y: 0.46915072, z: -0.28625}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.078, y: 0.4771247, z: -0.36}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.10925, y: 0.47775492, z: -0.43375}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.1405, y: 0.4710414, z: -0.5075}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.17175, y: 0.45698413, z: -0.58125}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.203, y: 0.4355831, z: -0.655}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.23425, y: 0.40683836, z: -0.72875}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.2655, y: 0.37074983, z: -0.8025}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.29675, y: 0.32731757, z: -0.87625}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.328, y: 0.27654156, z: -0.95}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.35925, y: 0.2184218, z: -1.02375}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.3905, y: 0.15295829, z: -1.0975}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.42175, y: 0.080151014, z: -1.17125}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+  - position: {x: 0.453, y: 0, z: -1.245}
+    yaw: 67.60902
+    pitch: -0
+    spin: 1624.6588
+    weight: 0
+--- !u!65 &4607736192178230249
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932947497464821546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.2, y: 0.42, z: 0.94}
+  m_Center: {x: 0, y: 0.21, z: 0}
+--- !u!65 &8701530705403632521
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932947497464821546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.2, y: 1.76, z: 0.66}
+  m_Center: {x: 0.94, y: 1.29, z: 0}
+--- !u!65 &6467245851482547420
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 932947497464821546}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.2, y: 1.76, z: 0.66}
+  m_Center: {x: -0.94, y: 1.29, z: 0}
+--- !u!1 &2989875546665168358
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5136896835988074306}
+  - component: {fileID: 7790114350022618690}
+  - component: {fileID: 5217139115604130195}
+  m_Layer: 0
+  m_Name: LeftRollers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5136896835988074306
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989875546665168358}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.77, y: 0.41, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 608647790088551066}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7790114350022618690
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989875546665168358}
+  m_Mesh: {fileID: 4300000, guid: 7d7b519825849c1409cc149f26bcd332, type: 2}
+--- !u!23 &5217139115604130195
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2989875546665168358}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ca57b165d754ef74293258f11ca74ac7, type: 2}
+  - {fileID: 2100000, guid: 3094a9627ad6c8946b0979e8dc4faa91, type: 2}
+  - {fileID: 2100000, guid: 2c16d603b5ce91b45b9bbbb1cc4e5ab0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3239867990746444865
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8695530665985288796}
+  - component: {fileID: 4751204224350172369}
+  - component: {fileID: 3662383093110733128}
+  m_Layer: 0
+  m_Name: Cradle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8695530665985288796
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3239867990746444865}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 608647790088551066}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4751204224350172369
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3239867990746444865}
+  m_Mesh: {fileID: 4300000, guid: f3ede6b6de982534eb797ec693a2dd99, type: 2}
+--- !u!23 &3662383093110733128
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3239867990746444865}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 3094a9627ad6c8946b0979e8dc4faa91, type: 2}
+  - {fileID: 2100000, guid: 47961f83507e57a4fb6db35b309f1d4f, type: 2}
+  - {fileID: 2100000, guid: ceb71d614653fce4b8222ef64c5c2a43, type: 2}
+  - {fileID: 2100000, guid: 4733ccfa28b0aba4c8dea967ad5b139d, type: 2}
+  - {fileID: 2100000, guid: 35ddf23e9eb93c94e9edbabb946e3401, type: 2}
+  - {fileID: 2100000, guid: ca57b165d754ef74293258f11ca74ac7, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6649971059802757782
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 856101271115811612}
+  - component: {fileID: 7731404150000910217}
+  - component: {fileID: 1726324594953772123}
+  m_Layer: 0
+  m_Name: Drum
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &856101271115811612
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6649971059802757782}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.3691663, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 608647790088551066}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &7731404150000910217
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6649971059802757782}
+  m_Mesh: {fileID: 4300000, guid: fc956637183344844a3f9711c71b338a, type: 2}
+--- !u!23 &1726324594953772123
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6649971059802757782}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 66f8737b3e0fe304dbb3865ea7667e36, type: 2}
+  - {fileID: 2100000, guid: 2f6e770a02e5e48408a218fc879888b3, type: 2}
+  - {fileID: 2100000, guid: df94d2688d3b4814cb9001b3efb28903, type: 2}
+  - {fileID: 2100000, guid: 8301d53a32fa3cf4089d7ecec7c2e8f1, type: 2}
+  - {fileID: 2100000, guid: 47961f83507e57a4fb6db35b309f1d4f, type: 2}
+  - {fileID: 2100000, guid: 2cf98b0f5ec08a5479d9ae17133b22c6, type: 2}
+  - {fileID: 2100000, guid: f52a21c7aa3502145857b85019239a71, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6749956715530189655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5108236374957432069}
+  - component: {fileID: 2759480893471250461}
+  - component: {fileID: 8473980977880134222}
+  m_Layer: 0
+  m_Name: RightRollers
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5108236374957432069
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6749956715530189655}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.77, y: 0.41, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 608647790088551066}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &2759480893471250461
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6749956715530189655}
+  m_Mesh: {fileID: 4300000, guid: edc7925fada62d145a6570261a69a6eb, type: 2}
+--- !u!23 &8473980977880134222
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6749956715530189655}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: ca57b165d754ef74293258f11ca74ac7, type: 2}
+  - {fileID: 2100000, guid: 3094a9627ad6c8946b0979e8dc4faa91, type: 2}
+  - {fileID: 2100000, guid: 2c16d603b5ce91b45b9bbbb1cc4e5ab0, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
