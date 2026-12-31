@@ -8,7 +8,7 @@ using UnityEngine;
 
 public sealed class LocalMarmotPair : MonoBehaviour
 {
-    const string Message = "Marmot.Pose.8";
+    const string Message = "Marmot.Pose.9";
     const float Interval = 1f / 30;
     NetworkManager network;
     PairFood food;
@@ -18,7 +18,7 @@ public sealed class LocalMarmotPair : MonoBehaviour
     ulong peer;
     string status;
     float nextSend, arrival;
-    Vector3 from;
+    Vector3 from, displayedStroke;
     Quaternion rotation;
     MarmotPose latest;
     Camera view;
@@ -136,7 +136,8 @@ public sealed class LocalMarmotPair : MonoBehaviour
         }
         if (!received) return;
         float t = (now - arrival) / Interval;
-        remote.transform.SetPositionAndRotation(Vector3.Lerp(from, latest.position, t),
+        displayedStroke = latest.StrokeOffset(remote);
+        remote.transform.SetPositionAndRotation(Vector3.Lerp(from, latest.BasePosition, t) + displayedStroke,
             Quaternion.Slerp(rotation, Quaternion.Euler(0, latest.yaw, 0), t));
     }
 
@@ -152,7 +153,7 @@ public sealed class LocalMarmotPair : MonoBehaviour
         }
         arrival = Time.unscaledTime;
         bool snap = !received || (remote.transform.position - pose.position).sqrMagnitude > 4;
-        from = snap ? pose.position : remote.transform.position;
+        from = snap ? pose.BasePosition : remote.transform.position - displayedStroke;
         rotation = snap ? Quaternion.Euler(0, pose.yaw, 0) : remote.transform.rotation;
         if (snap) remote.transform.SetPositionAndRotation(from, rotation);
         latest = pose;

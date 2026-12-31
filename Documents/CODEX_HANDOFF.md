@@ -1,28 +1,72 @@
 # 배부른 마멋 | 캐릭터와 플레이 인수인계
 
-## 먼저 읽기 — 2026-12-30, main 기준 90f06f8
+## 먼저 읽기 — 2026-12-31, main 기준 b96d3b7
 
-이번 갱신은 코드와 직렬화된 씬을 확인한 결과다. 새 빌드나 플레이 검증은 하지 않았다. 하단 날짜별 기록의 미완료 표시는 당시 기준이다. 다음 작업 전 `git status -sb`와 `git log -1 --oneline`으로 이후 변경을 확인한다.
+**사용자 지정 원칙 — 별도 지시가 없으면 [SampleScene](../Assets/Scenes/SampleScene.unity)에서 작업한다.** 현재 빌드 설정에서 활성화된 유일한 씬도 SampleScene이다. [BuildingTest](../Assets/Scenes/BuildingTest.unity)는 이번 인수인계에서 마을 배치와 박치기 상호작용을 확인한 기준 씬이다. 두 씬의 배치가 다르므로 SampleScene에서 작업할 때 필요한 대상과 참조가 있는지 먼저 확인한다.
 
-Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 빌드 씬은 [SampleScene](../Assets/Scenes/SampleScene.unity) 하나다. BuildingTest, CarrotEating, FoodEating, FoodPreview는 별도 확인용 씬이다. 빌드 전 아래 사용자 지정 원칙을 읽는다.
+**나무 관련 작업은 사용자 요청으로 보류한다.** 팀원 작업을 병합한 뒤 고사목과 일반 나무의 충돌, 흔들림·낙엽 동기화, 회전을 다시 확인한다. 병합으로 해결될 가능성이 있으며 아직 해결 여부는 확인하지 않았다.
 
-### 최신 변경 — 박치기 수업
+Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 기준 커밋은 PR #4 병합 시점이다. 아래 12월 31일 박치기 애니메이션·판정·동기화 변경은 해당 커밋 이후의 미커밋 작업이다. 사용자가 BuildingTest에서 수업 후 좌클릭 발동을 확인했고, 이후 SampleScene 기반 Windows 로컬 2인 검사까지 진행했다. 하단 날짜별 기록은 작성 당시 기준이다. 다음 작업 전 `git status -sb`와 `git log -1 --oneline`을 확인하고 빌드 전 아래 사용자 지정 원칙을 읽는다.
 
-- [HeadbuttTrainer 프리팹](../Assets/Headbutt/HeadbuttTrainer.prefab)의 player 참조는 SampleScene에서 지정한다. [HeadbuttLesson](../Assets/Headbutt/HeadbuttLesson.cs)은 반경 1.8m 안에서 활성 플레이어가 지면에 있고 식사·탑승·수업 중이 아니면 [영상](../Assets/StreamingAssets/HeadbuttLesson.mp4)을 자동 재생한다. 2인에서도 각자 시청하며 상대 시뮬레이션은 계속된다.
-- 정상 종료 시에만 `MarmotMovement.HasHeadbutt`가 true가 된다. 돌을 끄고 잔해를 켠 뒤 스승을 Train 첫 프레임에 고정한다. 실제 공격 입력, 타격, 임의 오브젝트 파괴, 기술 영구 저장은 미구현이다. 잔해 전환은 수업 연출이다.
+### 박치기 습득과 사용
+
+- BuildingTest와 SampleScene 모두 [HeadbuttTrainer](../Assets/Headbutt/HeadbuttTrainer.prefab)의 `player`가 해당 씬의 마멋에 연결돼 있다. [HeadbuttLesson](../Assets/Headbutt/HeadbuttLesson.cs)은 반경 1.8m 안에서 활성 플레이어가 지면에 있고 식사·탑승·수업 중이 아니면 [영상](../Assets/StreamingAssets/HeadbuttLesson.mp4)을 자동 재생한다. 2인에서는 각자 시청하며 상대 시뮬레이션은 계속된다.
+- 영상이 정상 종료되면 `MarmotMovement.HasHeadbutt`가 true가 된다. 스승 앞의 돌이 잔해로 바뀌고 스승은 Train 첫 프레임에 멈춘다. 이 전환은 수업 연출이다. 기술 영구 저장은 미구현이다.
+- [BreakableWall.Install](../Assets/Script/BreakableWall.cs)이 씬 로드 시 활성 마멋에 [MarmotHeadbutt](../Assets/Script/MarmotHeadbutt.cs)를 자동으로 붙인다. 씬 이름이나 파괴 가능한 벽의 존재 여부와 무관하다. 프리팹에 컴포넌트가 없어도 플레이 중에는 동작한다.
+- **수업을 마친 뒤 지면에서 빈손으로 마우스 좌클릭 또는 게임패드 서쪽 버튼을 누르면 박치기한다.** [Player/Attack](../Assets/InputSystem_Actions.inputactions)을 먹기와 공유한다. 음식을 들었거나 먹는 중이면 박치기는 발동하지 않는다. 카메라가 마우스를 다시 잡는 첫 클릭도 제외한다.
+- 0.12초 동안 전방으로 최대 0.35m 돌진한 뒤 타격하고 0.12초 동안 복귀한다. 재사용 대기시간은 발동 시점부터 0.6초다. 돌진 전 반경 0.10m의 구를 전방으로 쏴 장애물까지의 거리에 맞춰 돌진을 줄인다. 접촉 시 몸 중심보다 0.025m 낮고 전방 0.24m인 지점에서 반경 0.115m 안의 첫 `BreakableWall` 하나를 타격한다. 해당 대상이 없으면 일반 나무와 밀밭 반응을 검사한다.
+
+### BuildingTest의 박치기 대상과 2인 동작
+
+| 대상 | 반응과 구현 위치 |
+| --- | --- |
+| 마을 벽과 상자 | [VillageImport](../Assets/Resource/Building/Editor/VillageImport.cs)의 `BreakableWallImport`가 모델 임포트 시 컴포넌트를 붙인다. 개구멍 벽(`Wall_DogHole`)은 3회, 파괴 가능한 상자(`Crate_Breakable`, 씬에 37개)는 2회에 부서진다. 상자는 첫 타격에 파손된 모습으로 바뀐다. |
+| 강가의 고사목 | [FellableTree](../Assets/Script/FellableTree.cs)는 유효 타격 1·2회에 밑동 균열을 바꾸고 3회째에 나무를 쓰러뜨린다. 아래 검사에서 기본 설정의 `Standing` 충돌체가 타격을 막았다. |
+| 일반 지형 나무 | [TreeShake](../Assets/Script/TreeShake.cs)가 나무를 흔들고 잎을 떨어뜨린다. 타격한 플레이어 화면에서만 보인다. |
+| 밀밭 2곳 | [WheatField](../Assets/Script/WheatField.cs)가 타격 지점 주변의 밀을 베고 짚을 날린다. 아래 SampleScene의 밀알 18개 수집과는 별개다. |
+
+2인에서는 벽·상자·고사목의 누적 타격 수(`Wall.Hits.1`)와 밀을 벤 위치(`Wheat.Cut.1`)를 공유한다. 호스트는 나중에 들어온 플레이어에게도 기존 상태를 보낸다.
+
+### 12월 31일 추가 — 박치기 애니메이션
+
+- [Headbutt.anim](../Assets/Marmot08/Headbutt.anim)은 Unity에서 편집하는 50fps, 0.42초짜리 단발 클립이다. [기본 속도](../Models/Himalayan08-Rig-v4/Headbutt.gif)와 [1/3 속도](../Models/Himalayan08-Rig-v4/Headbutt-Slow.gif) 미리보기는 Unity 메시와 클립을 이용해 돌진 거리를 재현한 것이다.
+- [Marmot08.controller](../Assets/Marmot08/Marmot08.controller)의 `Base Layer.Headbutt`를 `MarmotMovement.PlayHeadbutt`에서 재생한다. 엎드리기·포복·복귀 중에는 낮은 자세와 충돌체를 유지하고 기존 돌진 판정만 적용한다. 위치 이동은 MarmotHeadbutt가 담당한다. 처음 0.035초는 몸을 낮추고 0.12초에 타격한 뒤 0.24초까지 원위치로 돌아온다. 뒷발과 꼬리가 뒤따라 안정되며 이동 입력에 맞춰 Idle, Walk, Run으로 전환한다.
+- Unity 에디터에서 SampleScene을 미리보기로 열고 실제 `PlayHeadbutt`를 호출했다. 대기·걷기·달리기에서 0.12초 타격 자세와 각 상태로의 복귀, 클립 자체 이동량 0, 포복 자세 유지를 확인했다. 컴파일 오류는 없었다.
+- [MarmotPose](../Assets/Marmot08/MarmotPose.cs)는 실제 위치와 함께 박치기 방향·거리와 진행 비율을 전달한다. [LocalMarmotPair](../Assets/Marmot08/LocalMarmotPair.cs)는 돌진분을 제외하고 위치를 보간한 뒤 상대의 애니메이션 시점에 맞춰 돌진분을 더한다. 수평 돌진 중 바닥 접촉이 다음 프레임의 절벽 미끄러짐으로 이어지지 않도록 처리했다.
+- Windows SampleScene 검사 빌드에서 호스트·게스트가 수업을 각각 끝낸 뒤 Input System 좌클릭으로 번갈아 타격했다. 원본 씬에 파괴 대상이 없어 검사 중에만 BuildingTest의 상자 모델을 생성했다. 상자 앞면 기준 설정 거리 1.14m, 0.90m, 0.73m에서는 빗나갔고 0.62m에서는 첫 타격에 손상, 두 번째에 파괴됐다. 양쪽 상태와 카메라 렌더를 확인했다. 최대 전진 거리의 화면 간 차이는 첫 타격 약 1.0mm, 두 번째 약 1.2mm였다. 같은 PC의 2프로세스 측정이며 Steam 실기나 지연 환경은 미검증이다.
+
+- 검사 전용 상자와 스크립트를 제거한 Windows LocalPair 일반 빌드도 성공했다. 수업용 돌 2개의 충돌 메시 사전 처리 경고 1건이 남았다. Test-LocalPair.ps1에서 양쪽 12개 이동 상태를 확인했고 Test-PairFood.ps1의 밀알, 음식 6종, 캣 휠, 재접속 검사도 통과했다.
+
+### 12월 31일 — 벽·나무·밀밭 로컬 2인 검사
+
+같은 PC에서 Windows 호스트와 게스트를 실행했다. SampleScene 검사 빌드에만 BuildingTest의 대상들을 임시 배치하고, 양쪽 모두 수업을 마친 뒤 Input System 좌클릭으로 번갈아 공격했다. 양쪽 카메라 화면과 런타임 상태를 비교했다. 검사 전용 스크립트와 리소스는 프로젝트에서 제거했다. 원본 씬과 게임 코드는 이 검사에서 변경하지 않았다.
+
+| 대상 | 양쪽에서 확인한 결과 |
+| --- | --- |
+| 개구멍 벽 | 누적 타격 수가 양쪽 모두 1 → 2 → 3으로 일치했다. 세 번째에 벽이 무너지고 파괴 구간의 활성 메시 충돌체가 10개에서 0개로 줄었다. |
+| 밀밭 | `35_WheatField_DogHole`의 서로 다른 두 지점을 한 번씩 쳤다. 남은 그루터기가 양쪽 모두 누적 38개 → 76개였고 좌표 합계가 일치했다. 양쪽에서 밀짚이 날렸다. |
+| 고사목 기본 설정 | 정면과 측면 모두 타격 수가 0에 머물렀다. 통행을 막는 `Standing` 충돌체가 돌진을 먼저 막아 밑동이 타격 범위에 들어오지 않았다. |
+| 고사목 원인 확인용 비교 검사 | 검사 중에만 `Standing` 충돌체를 껐다. 양쪽 모두 첫 번째와 두 번째 균열이 순서대로 나타났고 세 번째 타격 후 나무가 쓰러지며 `Fallen` 다리 바닥 충돌체가 활성화됐다. 기본 설정에서의 통과로 간주하지 않는다. |
+| 일반 지형 나무 | 포플러를 호스트와 게스트가 각각 쳤다. 상대 마멋의 박치기 자세는 보였지만 흔들림과 낙엽은 공격자에게만 나타났다. 공격자 화면에서 나무가 일시적으로 옆으로 누워 보이는 현상도 관찰했다. |
+
+**병합 후 재검증할 때** 고사목의 통행 차단을 유지한 상태에서 밑동 타격과 다리 전환을 확인한다. 일반 나무는 양쪽 화면에서 흔들림, 낙엽, 원래 방향으로의 복귀를 비교한다. 충돌 수정 여부와 효과 동기화 여부는 따로 기록한다.
+
+### 다음 검증
+
+- SampleScene에서 음식을 들었을 때 먹기와 카메라 복귀 클릭을 구분해 확인한다. 월드 대상에 대한 2인 동시 타격, 재접속 후 파괴·수확 상태, Steam 두 PC 실기는 미검증이다.
 - 다음 검증에서 영상 중 입력 제한과 종료 후 조작 복귀, 재진입 시 중복 방지, 실패 후 범위 밖으로 나갔다 돌아왔을 때 재시도, 2인 중 한 명만 시청하는 경우를 확인한다. 재생 대기 제한은 최초 15초, 프레임 갱신 후 10초다. 기존 자동 검사 통과 기록은 이 수업을 보증하지 않는다.
 
 ### 작업별 진입점과 남은 연결
 
 | 작업 | 현재 구현과 확인할 곳 |
 | --- | --- |
-| 캐릭터 | [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs)에서 이동, 기립, C 포복, 사다리, 섭취, 체형, 탑승 상태를 처리한다. [MarmotCamera](../Assets/Marmot08/MarmotCamera.cs)는 시점과 커서를 담당한다. 공격을 추가한다면 기존 Attack의 먹기 입력과 충돌하는 경우를 먼저 정한다. |
+| 캐릭터 | [MarmotMovement](../Assets/Marmot08/MarmotMovement.cs)에서 이동, 기립, C 포복, 사다리, 섭취, 체형, 탑승 상태를 처리한다. [MarmotCamera](../Assets/Marmot08/MarmotCamera.cs)는 시점과 커서를 담당한다. Attack 입력을 수정할 때는 MarmotHeadbutt의 발동 조건도 함께 확인한다. |
 | 음식과 절도 | [FoodCarry](../Assets/Marmot08/FoodCarry.cs)와 [PairFood](../Assets/Marmot08/PairFood.cs)의 획득 성공 경로를 구분한다. [RancherChase.TryProvoke](../Assets/Rancher04/RancherChase.cs)는 호출처가 없다. 추격을 연결할 때 목격 범위와 차폐, 내려놓은 음식 재획득, 다른 플레이어의 전달을 구분할 규칙이 필요하다. 아이 2명은 인사만 한다. |
 | 월드 | [VillageImport](../Assets/Resource/Building/Editor/VillageImport.cs), [PhysicsDoor](../Assets/Script/PhysicsDoor.cs), [Ladder](../Assets/Script/Ladder.cs)를 참고한다. 마을 리소스 제작과 빌드 씬 전체 배치 검증은 별개다. NPC와 물리 문은 2인 동기화 범위 밖이다. |
 | 2인 | [LocalMarmotPair](../Assets/Marmot08/LocalMarmotPair.cs), [MarmotPose](../Assets/Marmot08/MarmotPose.cs), PairFood, SteamPairLobby와 SteamPairTransport가 진입점이다. 자세·장식과 공유 물건의 소유권을 구분한다. [Steam 테스트 절차](SteamPair.md)는 같은 빌드의 두 PC에서 확인한다. |
 | 성장과 보상 | 밀알 18개와 무료 장식 28종이 있다. 포만도, 가격, 구매, 영구 저장, 승패 조건은 미확정이다. 아래 밀알 소유권과 게스트 재접속 규칙을 보존한다. |
 
-후속 제안은 박치기 발동과 타격, 절도 목격과 추격, 도주 결과와 보상 순이다. 팀이 확정한 일정은 아니다. 이동 변경 시 [Test-LocalPair.ps1](../Test-LocalPair.ps1), 음식·밀알·운동 변경 시 [Test-PairFood.ps1](../Test-PairFood.ps1)을 참고한다. 새 검증 결과에는 빌드 기준과 싱글, 로컬 2인, Steam 실기 중 확인한 범위를 기록한다.
+후속 후보는 Steam 두 PC에서 박치기 재생 검증, 절도 목격과 추격, 도주 결과와 보상이다. 팀이 확정한 일정은 아니다. 이동 변경 시 [Test-LocalPair.ps1](../Test-LocalPair.ps1), 음식·밀알·운동 변경 시 [Test-PairFood.ps1](../Test-PairFood.ps1)을 참고한다. 새 검증 결과에는 씬과 빌드 기준, 싱글, 로컬 2인, Steam 실기 중 확인한 범위를 기록한다.
 
 ## Unity 빌드·테스트 원칙 (사용자 지정)
 
@@ -52,7 +96,7 @@ Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 빌드 씬은 [SampleScene](..
 | [얼굴](../Models/Facewear/README.md) | F / Shift + F | 9 | Faces.fbx |
 | [등](../Models/Backwear/README.md) | B / Shift + B | 10 | Backs.fbx |
 
-세 부위는 독립적으로 순환하며 0번은 해제다. [MarmotHeadwear](../Assets/Marmot08/MarmotHeadwear.cs)가 머리·얼굴을, [MarmotBackwear](../Assets/Marmot08/MarmotBackwear.cs)가 등을 담당한다. [공용 리소스](../Assets/Marmot08/Resources/Headwear/)를 읽고 체형과 자세에 맞춰 장식을 움직인다. [MarmotPose](../Assets/Marmot08/MarmotPose.cs)가 세 번호를 전달한다. 현재 자세 메시지는 `Marmot.Pose.8`, Steam 로비 프로토콜은 `Chubby-Marmot/wheat-1`이다. 두 PC 모두 같은 빌드를 사용한다.
+세 부위는 독립적으로 순환하며 0번은 해제다. [MarmotHeadwear](../Assets/Marmot08/MarmotHeadwear.cs)가 머리·얼굴을, [MarmotBackwear](../Assets/Marmot08/MarmotBackwear.cs)가 등을 담당한다. [공용 리소스](../Assets/Marmot08/Resources/Headwear/)를 읽고 체형과 자세에 맞춰 장식을 움직인다. [MarmotPose](../Assets/Marmot08/MarmotPose.cs)가 세 번호를 전달한다. 현재 자세 메시지는 `Marmot.Pose.9`, Steam 로비 프로토콜은 `Chubby-Marmot/headbutt-1`이다. 두 PC 모두 같은 빌드를 사용한다.
 
 ### 12월 30일 검증과 실행 방법
 
@@ -68,7 +112,7 @@ Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 빌드 씬은 [SampleScene](..
 - SampleScene에서 쿠키나 바게트를 E로 줍고 Enter 또는 마우스 왼쪽 버튼으로 먹는다. 식사가 끝나면 약 0.5초 동안 살이 찐다. 새 인간 음식은 FoodPickup의 Human Food를 켠다.
 - 시작 지점 오른쪽, 황금 사과 옆 캣 휠 앞에서 빈손으로 땅에 서서 E 또는 게임패드 북쪽 버튼을 누른다. 자동으로 탑승해 걷고 달리며 감량한 뒤 약 12.5초 만에 내려온다. [탑승 직후](../Models/CatWheel/Unity-Before.png)와 [감량 완료](../Models/CatWheel/Unity-After.png)는 Windows 플레이어에서 촬영했다.
 - [마멋 메시](../Assets/Marmot08/Marmot08-Sploot.asset)에 기존 포복용 셰이프 키와 Obese, Nibble을 함께 넣었다. 식사 중에도 메시를 유지한다. [캣 휠 프리팹](../Assets/CatWheel/CatWheel.prefab)은 [Blender 주행 장면](../Models/CatWheel/WheelSlim.blend)의 30fps 골격 동작과 360프레임의 위치, 회전, 감량 데이터를 사용한다. Blender 수정은 Unity에 자동 반영되지 않는다.
-- 두 PC는 같은 버전으로 빌드한다. Marmot.Pose.8로 체형을 보내고 한 번에 한 명만 호스트 승인으로 탑승한다. Test-PairFood.ps1에서 호스트와 게스트의 감량 및 하차를 검사한다.
+- 두 PC는 같은 버전으로 빌드한다. Marmot.Pose.9로 체형을 보내고 한 번에 한 명만 호스트 승인으로 탑승한다. Test-PairFood.ps1에서 호스트와 게스트의 감량 및 하차를 검사한다.
 
 2026-12-29 · Chubby-Marmot · Unity 6000.7.1f1 · URP · Input System · Blender 5.3.1
 
