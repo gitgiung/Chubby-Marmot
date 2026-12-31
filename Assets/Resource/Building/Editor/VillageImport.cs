@@ -49,6 +49,7 @@ class VillageImport : AssetPostprocessor
         }
         // 12-22: stone walls are flat now, the stones read from the normal map only; Blender uses strength 2 (FBX drops it)
         if (m.name.StartsWith("MAT_Rubble")) m.SetFloat("_BumpScale", 2f);
+        if (m.name.StartsWith("MAT_ForestHut")) m.SetFloat("_BumpScale", 1f); // some came out of Blender at 0.6; the other houses use 1
     }
 
     void OnPreprocessModel()
@@ -96,6 +97,30 @@ class DoorImport : AssetPostprocessor
     }
 }
 
+// The wall section with the dog hole is solid, cracked and in pieces now (12-29); it breaks in every scene that uses the FBX.
+// So does the crate (SM_Crate_Breakable): two headbutts (the first swaps to the piece called *Damaged), small pieces of wood.
+class BreakableWallImport : AssetPostprocessor
+{
+    void OnPostprocessModel(GameObject root)
+    {
+        bool crate = Path.GetFileName(assetPath).Contains("Crate_Breakable");
+        if (!crate && !Path.GetFileName(assetPath).Contains("Wall_DogHole")) return;
+        var breakable = root.AddComponent<BreakableWall>();
+        if (crate) (breakable.hitsToBreak, breakable.piecesPerCubicMetre, breakable.pieceRest, breakable.pieceSize) = (2, 70, .06f, new Vector2(.7f, 1.1f));
+        // Scenes store the root turned by 90 degrees, as in the one-piece FBX before; keep that whatever the pieces were imported with.
+        var pieces = new System.Collections.Generic.List<Transform>();
+        foreach (Transform piece in root.transform) pieces.Add(piece);
+        foreach (var piece in pieces) piece.SetParent(null, true);
+        root.transform.localRotation = Quaternion.Euler(90, 0, 0);
+        foreach (var piece in pieces)
+        {
+            piece.SetParent(root.transform, true);
+            // the rubble, copied when the wall breaks, and the crate after its first hit
+            if (piece.name.Contains("WallStone") || piece.name.Contains("Debris") || piece.name.Contains("Damaged")) piece.gameObject.SetActive(false);
+        }
+    }
+}
+
 // Colliders come with the FBX, so they follow every copy of a building in every scene and survive a new export.
 // Walls, floors and furniture: the mesh itself. *_Ladder*: a leaning box with Ladder.cs. *_Stair*: the mesh plus a ramp over the treads.
 // The box and the ramp are invisible, so they are on Ignore Raycast, where the camera does not bump into them.
@@ -104,9 +129,9 @@ class ColliderImport : AssetPostprocessor
     void OnPostprocessModel(GameObject root)
     {
         if (!Directory.Exists(VillageImport.TexDir(assetPath)) || Path.GetFileName(assetPath).Contains("Door")) return;
-        foreach (var part in root.GetComponentsInChildren<MeshFilter>())
+        foreach (var part in root.GetComponentsInChildren<MeshFilter>(true)) // also what BreakableWallImport switched off
         {
-            if (part.name.Contains("PrayerFlags")) continue; // cloth on a rope
+            if (part.name.Contains("PrayerFlags") || part.name.Contains("WallStone") || part.name.Contains("Debris")) continue; // cloth on a rope, rubble to walk through
             if (part.name.Contains("_Ladder")) { AddLadder(root, part); continue; }
             part.gameObject.AddComponent<MeshCollider>().sharedMesh = part.sharedMesh;
             if (part.name.Contains("_Stair")) AddRamp(root, part);

@@ -1,7 +1,7 @@
 Shader "ChubbyMarmot/WaterFlow" {
   // See-through river water: drawn after everything solid, it reads the picture and depth behind it (URP asset: Depth Texture and Opaque Texture on)
   // and mixes the river bed in itself. It still writes depth and does not blend, so strips that overlap at joins never show double.
-  // Mesh UV: x = 0..1 across, y = metres downstream; vertex colour r = streak amount (0 at joins).
+  // Mesh UV: x = 0..1 across, y = metres downstream; vertex colour r = streak amount (0 at joins), a = 1 calm .. 0 white water (waterfall).
   // shortcut: no ShadowCaster pass, add it if the water should ever cast shadows.
   Properties {
     _BaseColor ("Deep water (middle, joins)", Color) = (0.12, 0.36, 0.46, 1)
@@ -67,7 +67,7 @@ Shader "ChubbyMarmot/WaterFlow" {
       #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
       TEXTURE2D(_FlowTex); SAMPLER(sampler_FlowTex); TEXTURE2D(_NormalMap); SAMPLER(sampler_NormalMap); TEXTURE2D(_CausticTex); SAMPLER(sampler_CausticTex);
       struct A { float4 pos : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; half4 col : COLOR; };
-      struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; half3 n : TEXCOORD2; half fog : TEXCOORD3; half streak : TEXCOORD4; nointerpolation float4 bridge : TEXCOORD5; nointerpolation float4 gate : TEXCOORD6; };
+      struct V { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; half3 n : TEXCOORD2; half fog : TEXCOORD3; half streak : TEXCOORD4; nointerpolation float4 bridge : TEXCOORD5; nointerpolation float4 gate : TEXCOORD6; half white : TEXCOORD7; };
 
       // Every place where the river passes stones or bars: world x, z, angle of the line of stones/bars, angle the water flows (degrees, x towards z).
       // shortcut: typed in by hand, so update the row when a bridge, a water gate or the flow direction moves. All bridges share one size, all gates too.
@@ -88,7 +88,7 @@ Shader "ChubbyMarmot/WaterFlow" {
         float4(-49.45, 56.27, 60.0, 7.1)     // WaterGate_5
       };
       float4 Nearest(float4 sites[6], float2 p) { float4 s = sites[0]; for (int k = 1; k < 6; k++) if (distance(p, sites[k].xy) < distance(p, s.xy)) s = sites[k]; return s; }
-      V vert(A i) { V o; o.ws = TransformObjectToWorld(i.pos.xyz); o.pos = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.pos.z); o.streak = i.col.r; o.bridge = Nearest(Bridges, o.ws.xz); o.gate = Nearest(Gates, o.ws.xz); return o; }
+      V vert(A i) { V o; o.ws = TransformObjectToWorld(i.pos.xyz); o.pos = TransformWorldToHClip(o.ws); o.uv = i.uv; o.n = TransformObjectToWorldNormal(i.n); o.fog = ComputeFogFactor(o.pos.z); o.streak = i.col.r; o.white = 1 - i.col.a; o.bridge = Nearest(Bridges, o.ws.xz); o.gate = Nearest(Gates, o.ws.xz); return o; }
 
       // xy: metres along the line of stones/bars and metres downstream of it, following the flow.
       // zw: the same but square to the line, for the outlines of the stones and bars themselves where the river meets them at a slant.
@@ -208,6 +208,7 @@ Shader "ChubbyMarmot/WaterFlow" {
         c += _CausticColor.rgb * caustic * light;
         c = lerp(c, _StreakColor.rgb * light, s);
         foam = max(foam, shore * _FoamStrength);
+        foam = max(foam, saturate(i.white * (0.45 + a * 0.7 + run * 0.8 + cell * 0.25))); // long threads, broken up by the cells
         c = lerp(c, _FoamColor.rgb * light, foam);
         c = lerp(c, sky, fresnel * _ReflectStrength * (1 - foam) * (1 - deck * 0.8)); // the deck hides the sky
         // looking straight down keeps only a trace of the sun glint, so the river never washes out white from above
