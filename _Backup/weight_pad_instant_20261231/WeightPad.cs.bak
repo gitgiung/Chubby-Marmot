@@ -1,0 +1,45 @@
+using UnityEngine;
+using UnityEngine.Events;
+
+// A pad whose slab sinks while a marmot stands on it. Drop a SM_WeightPad_* prefab into a scene, nothing else to set up.
+// Nothing is sent to the other player: every machine has both marmots where they stand, so each finds out by itself, also after joining later.
+public sealed class WeightPad : MonoBehaviour
+{
+    [SerializeField] MeshCollider slab;
+    [SerializeField, Min(.001f), Tooltip("in the pad's own scale: at scale 0.5, 0.07 sinks 3.5 cm")] float pressDepth = .07f;
+    [SerializeField, Min(.01f)] float pressTime = .15f;
+    [SerializeField, Min(0), Tooltip("seconds it stays down after the last marmot stepped off")] float holdSeconds = 3;
+    [SerializeField, Range(0, 1), Tooltip("0 = any marmot, 1 = only the fully obese one (MarmotMovement.Weight)")] float requiredWeight;
+    public UnityEvent OnPressed = new(), OnReleased = new();
+    public bool IsPressed { get; private set; }
+    Vector3 home;
+    float nextLook, lastStood = float.NegativeInfinity, sunk; // sunk: 0 up, 1 down
+
+    void Awake() => home = slab.transform.localPosition;
+
+    void Update()
+    {
+        if (Time.time >= nextLook)
+        {
+            nextLook = Time.time + .1f;
+            bool stood = SomeoneStands();
+            if (stood) lastStood = Time.time;
+            bool down = stood || Time.time - lastStood < holdSeconds;
+            if (down != IsPressed)
+            {
+                IsPressed = down;
+                (down ? OnPressed : OnReleased).Invoke();
+            }
+        }
+        sunk = Mathf.MoveTowards(sunk, IsPressed ? 1 : 0, Time.deltaTime / pressTime);
+        slab.transform.localPosition = home + Vector3.down * Mathf.SmoothStep(0, pressDepth, sunk);
+    }
+
+    // By place, not by touch: the other player's copy has no collider.
+    bool SomeoneStands()
+    {
+        foreach (var marmot in FindObjectsByType<MarmotMovement>())
+            if (marmot.Weight >= requiredWeight && slab.Raycast(new Ray(marmot.transform.position + Vector3.up * .1f, Vector3.down), out _, .15f)) return true;
+        return false;
+    }
+}

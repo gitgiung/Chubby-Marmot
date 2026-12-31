@@ -55,6 +55,7 @@ public sealed partial class BreakableWall : MonoBehaviour
         if (manager == network || !manager || !manager.IsListening) return;
         network = manager;
         manager.CustomMessagingManager.RegisterNamedMessageHandler(Message, Receive);
+        manager.CustomMessagingManager.RegisterNamedMessageHandler(TreeShake.Message, TreeShake.Receive);
         // Whoever joins later sees the walls that are already cracked or gone.
         if (manager.IsServer) manager.OnClientConnectedCallback += client =>
         {

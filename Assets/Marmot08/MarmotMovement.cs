@@ -536,9 +536,8 @@ public sealed class MarmotMovement : MonoBehaviour
 
     internal void GainWeight()
     {
-        // Scenes without the teacher retain their original food rules.
         if (GluttonyTeacher && !HasGluttony) GluttonyTeacher.Hint();
-        else gaining = true;
+        else gaining = HasGluttony && !HasHeadbutt; // only a marmot that learned gluttony gets obese, and never one with the headbutt
     }
 
     internal void SetWeight(float value)
