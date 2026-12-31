@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Headbutt: a short lunge on Player/Attack (left mouse, gamepad west) while nothing is carried. It hits a BreakableWall in front of the nose, or else mows the wheat there (WheatField).
+// Headbutt: a short lunge on Player/Attack (left mouse, gamepad west) while nothing is carried. It hits a BreakableWall in front of the nose, or else shakes a tree of the terrain there (TreeShake) and mows the wheat there (WheatField).
 // Locked until the marmot has watched the whole lesson at the trainer (HeadbuttLesson sets HasHeadbutt).
 // shortcut: the body only lunges, there is no headbutt animation clip and the other player does not see a pose; add a clip when the motion is decided.
 [RequireComponent(typeof(MarmotMovement), typeof(CharacterController))]
@@ -57,6 +57,7 @@ public sealed class MarmotHeadbutt : MonoBehaviour
                 wall.Hit(nose);
                 return;
             }
+        TreeShake.Headbutt(head, nose);
         WheatField.Headbutt(head, nose);
     }
 }
