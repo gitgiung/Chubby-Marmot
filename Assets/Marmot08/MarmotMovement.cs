@@ -519,7 +519,7 @@ public sealed class MarmotMovement : MonoBehaviour
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
     }
 
-    internal void GainWeight() => gaining = true;
+    internal void GainWeight() => gaining = !HasHeadbutt; // a marmot that learned the headbutt never gets obese
 
     internal void SetWeight(float value)
     {

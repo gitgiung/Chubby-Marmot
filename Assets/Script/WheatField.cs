@@ -8,7 +8,7 @@ using UnityEngine.Rendering;
 
 // Draws a whole wheat field from one object: every patch is a GPU instance of a few shared meshes,
 // so thousands of stalks cost no scene objects. The ground under the wheat is this object's own mesh.
-// A headbutt (MarmotHeadbutt) mows a circle where the marmot hit: a patch it touches gets its own meshes without those stems, and they fly off as straw.
+// A headbutt (MarmotHeadbutt) mows a circle where the marmot hit, a belly slam (MarmotSlam) a wider one all around where it lands: a patch it touches gets its own meshes without those stems, and they fly off as straw.
 // The second UV of the wheat meshes says where the stem of each vertex stands (wheat_patch.py), so whole stems go and nothing is sliced.
 // Stubble and a few fallen straws stay on the soil where they stood.
 // shortcut: every half mown patch costs a draw call and about 1 MB; pack them together if whole fields get mown bit by bit.
@@ -25,8 +25,9 @@ public sealed partial class WheatField : MonoBehaviour
 
     const int Batch = 500; // a URP instancing buffer holds 511 with both matrices
     const float ShadowMargin = 3f; // patches just outside the view still throw shadows into it
-    const string Message = "Wheat.Cut.1";
+    const string Message = "Wheat.Cut.2"; // .2: the radius goes along
     const float CutRadius = .45f; // the marmot is .53 m wide, plus what its shoulders push aside
+    public const float SlamRadius = .8f; // a little past the .6 m a slam reaches walls, so the crater shows around the whole belly
     const int StrawPerStem = 3;
 
     [SerializeField] Kind[] kinds = {};
@@ -35,7 +36,7 @@ public sealed partial class WheatField : MonoBehaviour
     [Tooltip("distance where the simple and the far mesh take over (m, 60 degree camera, LOD bias 2)")]
     [SerializeField] Vector2 lodDistance = new Vector2(6, 18);
 
-    [AutoStaticsCleanup] static List<Vector3> cuts = new(); // for whoever joins later
+    [AutoStaticsCleanup] static List<Vector4> cuts = new(); // x, y, z, radius: for whoever joins later
     [AutoStaticsCleanup] static NetworkManager network;
 
     sealed class Mown { public Matrix4x4 at; public Mesh[] lods; } // detailed, simple
@@ -94,60 +95,72 @@ public sealed partial class WheatField : MonoBehaviour
         manager.CustomMessagingManager.RegisterNamedMessageHandler(Message, Receive);
         if (manager.IsServer) manager.OnClientConnectedCallback += client =>
         {
-            foreach (Vector3 at in cuts) Send(at, Vector3.zero, client);
+            foreach (Vector4 cut in cuts) Send(cut, Vector3.zero, cut.w, client);
         };
     }
 
     // Mows the wheat around a point, here and on the other player's screen. The straw flies off along the direction.
-    public static void Headbutt(Vector3 at, Vector3 direction)
+    public static void Headbutt(Vector3 at, Vector3 direction) => Mow(at, direction, CutRadius);
+
+    // Mows a wide circle around where a slam landed; the straw flies off outwards.
+    public static void Slam(Vector3 at) => Mow(at, Vector3.up, SlamRadius);
+
+    static void Mow(Vector3 at, Vector3 direction, float radius)
     {
-        if (!CutAll(at, direction)) return;
+        if (!CutAll(at, direction, radius)) return;
         var manager = NetworkManager.Singleton;
         if (!manager || !manager.IsListening) return;
         // shortcut: the host does not pass a guest's cut on to other guests, a pair has only one; relay when there are more players.
-        if (!manager.IsServer) Send(at, direction, NetworkManager.ServerClientId);
+        if (!manager.IsServer) Send(at, direction, radius, NetworkManager.ServerClientId);
         else foreach (ulong client in manager.ConnectedClientsIds)
-            if (client != NetworkManager.ServerClientId) Send(at, direction, client);
+            if (client != NetworkManager.ServerClientId) Send(at, direction, radius, client);
     }
 
-    static bool CutAll(Vector3 at, Vector3 direction)
+    static bool CutAll(Vector3 at, Vector3 direction, float radius)
     {
         bool any = false;
-        foreach (var field in FindObjectsByType<WheatField>()) any |= field.Cut(at, direction);
-        if (any) cuts.Add(at);
+        foreach (var field in FindObjectsByType<WheatField>()) any |= field.Cut(at, direction, radius);
+        if (any) cuts.Add(new Vector4(at.x, at.y, at.z, radius));
         return any;
     }
 
-    static void Send(Vector3 at, Vector3 direction, ulong to)
+    static void Send(Vector3 at, Vector3 direction, float radius, ulong to)
     {
-        using var writer = new FastBufferWriter(24, Allocator.Temp);
+        using var writer = new FastBufferWriter(28, Allocator.Temp);
         writer.WriteValueSafe(at);
         writer.WriteValueSafe(direction);
+        writer.WriteValueSafe(radius);
         NetworkManager.Singleton.CustomMessagingManager.SendNamedMessage(Message, to, writer, NetworkDelivery.ReliableSequenced);
     }
 
     static void Receive(ulong sender, FastBufferReader reader)
     {
-        if (reader.Length - reader.Position != 24) return;
+        if (reader.Length - reader.Position != 28) return;
         reader.ReadValueSafe(out Vector3 at);
         reader.ReadValueSafe(out Vector3 direction);
-        CutAll(at, direction);
+        reader.ReadValueSafe(out float radius);
+        if (radius > 0 && radius <= SlamRadius) CutAll(at, direction, radius);
     }
 
     // The same stems go on every machine, whatever the order of the cuts.
-    bool Cut(Vector3 at, Vector3 direction)
+    // Direction up: every stem flies away from the point (a slam).
+    bool Cut(Vector3 at, Vector3 direction, float radius)
     {
         if (all == null || !(bounds.SqrDistance(at) < 9)) return false;
         bool any = false;
-        bool Far(Matrix4x4 m) => Vector3.ProjectOnPlane(m.GetPosition() - at, Vector3.up).magnitude > CutRadius + 1.5f; // half the diagonal of a 2 m patch
+        bool Far(Matrix4x4 m) => Vector3.ProjectOnPlane(m.GetPosition() - at, Vector3.up).magnitude > radius + 1.5f; // half the diagonal of a 2 m patch
         bool Mow(Matrix4x4 m, Mesh detailed, Mesh simple, out Mown rest)
         {
             var stems = new HashSet<Vector2>();
             rest = null;
-            var left = Without(detailed, m, at, stems);
+            var left = Without(detailed, m, at, radius, stems);
             if (!left) return false;
-            rest = new Mown { at = m, lods = new[] { left, Without(simple, m, at, stems) } }; // both have the same stems
-            foreach (var stem in stems) Fly(m.MultiplyPoint3x4(Foot(stem)), direction);
+            rest = new Mown { at = m, lods = new[] { left, Without(simple, m, at, radius, stems) } }; // both have the same stems
+            foreach (var stem in stems)
+            {
+                Vector3 foot = m.MultiplyPoint3x4(Foot(stem));
+                Fly(foot, direction == Vector3.up ? Vector3.ProjectOnPlane(foot - at, Vector3.up).normalized : direction);
+            }
             Drop(m, stems);
             return any = true;
         }
@@ -184,13 +197,13 @@ public sealed partial class WheatField : MonoBehaviour
     static Vector3 Foot(Vector2 stem) => new(-stem.x, 0, -stem.y);
 
     // A copy of the mesh without the stems standing in the circle; those are added to gone. Null if there are none.
-    static Mesh Without(Mesh source, Matrix4x4 patch, Vector3 at, HashSet<Vector2> gone)
+    static Mesh Without(Mesh source, Matrix4x4 patch, Vector3 at, float radius, HashSet<Vector2> gone)
     {
         var stems = source.uv2;
         var index = new int[stems.Length];
         var kept = new List<int>();
         for (int v = 0; v < stems.Length; v++)
-            if (Vector3.ProjectOnPlane(patch.MultiplyPoint3x4(Foot(stems[v])) - at, Vector3.up).sqrMagnitude < CutRadius * CutRadius)
+            if (Vector3.ProjectOnPlane(patch.MultiplyPoint3x4(Foot(stems[v])) - at, Vector3.up).sqrMagnitude < radius * radius)
             {
                 index[v] = -1;
                 gone.Add(stems[v]);
