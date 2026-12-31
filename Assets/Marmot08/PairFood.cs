@@ -233,7 +233,8 @@ public sealed class PairFood
     {
         var previous = states[item.id];
         var food = foods[item.id];
-        if (item.phase == Phase.Gone && previous.owner >= 0 && food.HumanFood)
+        // Only the eater knows which lessons they completed. Replicas receive weight via MarmotPose.
+        if (item.phase == Phase.Gone && previous.owner == (host ? 0 : 1) && food.HumanFood)
             actors[previous.owner].GainWeight();
         if (previous.owner != item.owner)
         {

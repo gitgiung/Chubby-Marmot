@@ -28,6 +28,9 @@ public sealed class MarmotMovement : MonoBehaviour
     public float Weight { get; private set; }
     public bool Riding { get; private set; }
     public bool HasHeadbutt { get; internal set; }
+    public bool HasGluttony { get; internal set; }
+    internal GluttonyLesson GluttonyTeacher { private get; set; }
+    internal MarmotHeadbutt HeadbuttMotor { get; set; }
     internal bool WatchingLesson { get; private set; }
 
     internal void SetWatchingLesson(bool watching)
@@ -61,6 +64,7 @@ public sealed class MarmotMovement : MonoBehaviour
     static readonly int Land = Animator.StringToHash("Base Layer.Land");
     static readonly int JumpPhase = Animator.StringToHash("JumpPhase");
     static readonly int Idle = Animator.StringToHash("Base Layer.Idle");
+    static readonly int Headbutt = Animator.StringToHash("Base Layer.Headbutt");
     static readonly int Walk = Animator.StringToHash("Base Layer.Walk");
     static readonly int Rise = Animator.StringToHash("Base Layer.Rise");
     static readonly int Look = Animator.StringToHash("Base Layer.Look");
@@ -357,14 +361,16 @@ public sealed class MarmotMovement : MonoBehaviour
     // The head reaches further forward than the round collider, so walls stop it separately. Doors are pushed and ladders climbed, so they do not.
     Vector3 KeepHeadOut(Vector3 wanted)
     {
-        const float Size = 0.1f, Reach = 0.42f; // from the middle of the marmot to its nose
+        const float Size = 0.1f;
+        // The tucked head is shorter. Do not push the motor back during its own stroke.
+        float reach = HeadbuttMotor && HeadbuttMotor.Fraction > 0 ? MarmotHeadbutt.Reach : .42f;
         Vector3 nose = -transform.right, middle = transform.TransformPoint(motor.center);
-        if (!Physics.SphereCast(middle, Size, nose, out var hit, Reach - Size, ~0, QueryTriggerInteraction.Ignore) ||
+        if (!Physics.SphereCast(middle, Size, nose, out var hit, reach - Size, ~0, QueryTriggerInteraction.Ignore) ||
             hit.rigidbody || hit.collider.TryGetComponent(out Ladder _) || Mathf.Abs(hit.normal.y) > 0.5f ||
-            !Physics.Raycast(transform.position + Vector3.up * 0.15f, nose, Reach + 0.1f, ~0, QueryTriggerInteraction.Ignore)) return wanted; // nothing lower down: the edge of a ceiling over a stair
+            !Physics.Raycast(transform.position + Vector3.up * 0.15f, nose, reach + 0.1f, ~0, QueryTriggerInteraction.Ignore)) return wanted; // nothing lower down: the edge of a ceiling over a stair
         Vector3 away = Vector3.ProjectOnPlane(hit.normal, Vector3.up).normalized;
         if (Vector3.Dot(wanted, away) < 0) wanted = Vector3.ProjectOnPlane(wanted, away);
-        return wanted + away * Mathf.Min(1f, (Reach - Size - hit.distance) * 10f);
+        return wanted + away * Mathf.Min(1f, (reach - Size - hit.distance) * 10f);
     }
 
     // A CharacterController does not push Rigidbodies by itself, so it pushes what it walks into (PhysicsDoor).
@@ -378,6 +384,15 @@ public sealed class MarmotMovement : MonoBehaviour
         pushed = hit.rigidbody;
         pushPoint = hit.point;
         pushDirection = into.normalized;
+    }
+
+    internal void MoveHeadbutt(Vector3 step)
+    {
+        // A second, horizontal Move also reports floor contacts. Only the main
+        // movement pass checks for ground and can decide whether a ledge slips.
+        var ledgeSlip = slip;
+        motor.Move(step);
+        slip = ledgeSlip;
     }
 
     // Once per physics step, not per frame, so the push is the same at every frame rate.
@@ -519,7 +534,11 @@ public sealed class MarmotMovement : MonoBehaviour
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
     }
 
-    internal void GainWeight() => gaining = !HasHeadbutt; // a marmot that learned the headbutt never gets obese
+    internal void GainWeight()
+    {
+        if (GluttonyTeacher && !HasGluttony) GluttonyTeacher.Hint();
+        else gaining = HasGluttony && !HasHeadbutt; // only a marmot that learned gluttony gets obese, and never one with the headbutt
+    }
 
     internal void SetWeight(float value)
     {
@@ -570,6 +589,16 @@ public sealed class MarmotMovement : MonoBehaviour
         if (screen.z > 0)
             GUI.Box(new Rect(screen.x - 68, Screen.height - screen.y - 30, 136, 26),
                 wheel.Busy ? "캣 휠 사용 중" : "캣 휠");
+    }
+
+    internal void PlayHeadbutt()
+    {
+        // Keep the low pose and its reduced collision capsule under obstacles.
+        var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
+            : animator.GetCurrentAnimatorStateInfo(0);
+        int id = state.fullPathHash;
+        if (motor.height < normalHeight || id == SplootDown || id == Sploot || id == Crawl || id == SplootUp) return;
+        animator.CrossFadeInFixedTime(Headbutt, .035f, 0, 0f);
     }
 
     void UpdateCrawl(AnimatorStateInfo pose, bool moving, bool blocked)
