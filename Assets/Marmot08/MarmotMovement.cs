@@ -28,6 +28,8 @@ public sealed class MarmotMovement : MonoBehaviour
     public float Weight { get; private set; }
     public bool Riding { get; private set; }
     public bool HasHeadbutt { get; internal set; }
+    public bool HasGluttony { get; internal set; }
+    internal GluttonyLesson GluttonyTeacher { private get; set; }
     internal MarmotHeadbutt HeadbuttMotor { get; set; }
     internal bool WatchingLesson { get; private set; }
 
@@ -532,7 +534,12 @@ public sealed class MarmotMovement : MonoBehaviour
             animator.CrossFadeInFixedTime(Lower, .16f, 0, 0f);
     }
 
-    internal void GainWeight() => gaining = true;
+    internal void GainWeight()
+    {
+        // Scenes without the teacher retain their original food rules.
+        if (GluttonyTeacher && !HasGluttony) GluttonyTeacher.Hint();
+        else gaining = true;
+    }
 
     internal void SetWeight(float value)
     {

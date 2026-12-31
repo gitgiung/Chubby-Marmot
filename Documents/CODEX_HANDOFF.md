@@ -1,12 +1,33 @@
 # 배부른 마멋 | 캐릭터와 플레이 인수인계
 
-## 먼저 읽기 — 2026-12-31, main 기준 b96d3b7
+## 먼저 읽기 — 2026-12-31, main 기준 d393f9c
 
 **사용자 지정 원칙 — 별도 지시가 없으면 [SampleScene](../Assets/Scenes/SampleScene.unity)에서 작업한다.** 현재 빌드 설정에서 활성화된 유일한 씬도 SampleScene이다. [BuildingTest](../Assets/Scenes/BuildingTest.unity)는 이번 인수인계에서 마을 배치와 박치기 상호작용을 확인한 기준 씬이다. 두 씬의 배치가 다르므로 SampleScene에서 작업할 때 필요한 대상과 참조가 있는지 먼저 확인한다.
 
 **나무 관련 작업은 사용자 요청으로 보류한다.** 팀원 작업을 병합한 뒤 고사목과 일반 나무의 충돌, 흔들림·낙엽 동기화, 회전을 다시 확인한다. 병합으로 해결될 가능성이 있으며 아직 해결 여부는 확인하지 않았다.
 
-Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 기준 커밋은 PR #4 병합 시점이다. 아래 12월 31일 박치기 애니메이션·판정·동기화 변경은 해당 커밋 이후의 미커밋 작업이다. 사용자가 BuildingTest에서 수업 후 좌클릭 발동을 확인했고, 이후 SampleScene 기반 Windows 로컬 2인 검사까지 진행했다. 하단 날짜별 기록은 작성 당시 기준이다. 다음 작업 전 `git status -sb`와 `git log -1 --oneline`을 확인하고 빌드 전 아래 사용자 지정 원칙을 읽는다.
+Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 박치기 애니메이션과 기존 멀티 검증은 `d393f9c`까지의 기록이다. **이번 폭식 NPC와 수업은 그 이후의 미커밋 작업이다. 사용자가 폭식 2인 검증을 나중으로 미뤘다. 재개 요청 전에는 실행하지 않는다.** 작업 전 `git status -sb`와 `git log -1 --oneline`을 확인하고 아래 Unity 빌드·테스트 원칙을 따른다.
+
+### 폭식 수업 — SampleScene에서 이어갈 작업
+
+1. [SampleScene](../Assets/Scenes/SampleScene.unity)의 박치기 스승 오른쪽에 [GluttonyTrainer](../Assets/Gluttony/GluttonyTrainer.prefab)를 배치했다. 위치는 `(3.25, 0, -1.6)`, Y 회전은 180°다. 씬 인스턴스의 `player`는 Marmot08이다. BuildingTest에는 배치하지 않았다.
+2. 시작 지점의 바게트를 먼저 먹으면 음식은 소모되고 체중은 0으로 유지되며 수업 안내가 나온다. 지면에서 식사·탑승·다른 수업 중이 아닐 때 식탁 중심 2.1m 안에 들어가면 [9초 영상](../Assets/StreamingAssets/GluttonyLesson.mp4)이 자동 재생된다. 중단 시 입력이 복구되고 범위를 벗어났다가 돌아오면 다시 시작한다.
+3. 정상 종료 시 [GluttonyLesson](../Assets/Gluttony/GluttonyLesson.cs)이 `HasGluttony`를 켜고 `Hungry`를 `Satisfied`로 교체한다. 이때 마멋은 그대로다. 식탁 앞 `(3.25, 0, -2.88)`으로 옮긴 기존 쿠키를 E로 줍고 Enter나 좌클릭으로 먹으면 살이 찐다. 식탁 위 음식은 장식이다. 네트워크 음식은 고유 이름을 가진 기존 6개를 유지했다.
+4. [MarmotMovement.GainWeight](../Assets/Marmot08/MarmotMovement.cs)는 스승이 등록된 씬에서만 습득 여부를 검사한다. 감량은 수업을 초기화하지 않는다. 씬을 다시 시작하면 초기화되며 영구 저장은 없다. [MarmotLesson](../Assets/Script/MarmotLesson.cs)은 박치기와 폭식의 접근 판정·입력 잠금·영상 재생·오류 복구를 공유한다. [MarmotHeadbutt](../Assets/Script/MarmotHeadbutt.cs)도 수업 중 공격을 막는다.
+
+#### 모델과 영상 수정
+
+- **미해결 — 비만 모델 뒤쪽 민소매 밑단과 피부 경계 보정.** [사용자 제공 후면 이미지](../References/NPC-Concepts/GluttonyTrainer-Back-Hem.png)에서 화면 왼쪽 허리의 흰색 옷 주름이 등 중앙으로 갈수록 살색에 섞여 사라진다. V4의 겨드랑이 보정과 별개로 남은 작업이다. 메시와 텍스처를 함께 확인해 말려 올라간 옷단의 두께와 주름이 등 뒤까지 자연스럽게 이어지고 피부와 구분되도록 수정한다. 팔을 들었을 때와 배를 두드릴 때 후면·양쪽 사선에서 확인한다.
+- **편집 기준은 Blender 5.3.1의 [Feast-v4.blend](../Models/GluttonyTrainer/Feast-v4.blend)** 다. [전체 영상](../Models/GluttonyTrainer/Feast-v4.mp4)은 768×432, 24fps, 216프레임, 무음이다. [측면 영상](../Models/GluttonyTrainer/Feast-v4-side.mp4)은 팔 확인용으로 화분을 숨긴 145~216프레임이다. [컨셉](../References/NPC-Concepts/GluttonyTrainer-Concept.png)과 [두 체형의 A포즈](../References/Villagers-APose/12-GluttonyTrainer/)도 보관한다.
+- 사용자가 요청한 흩어진 빵·쿠키 배치와 원본 비만 체형을 유지한다. 마른 모델과 비만 모델은 정점 구성이 달라 `Obese`로 부풀다가 값 0.86 이상에서 원본 기반 비만 메시로 교체한다. 144→145프레임을 천천히 보면 전환이 보인다. V3에서는 눈앞 구체를 얼굴 표면에 맞춘 눈꺼풀로 교체하고 손목을 보정했다. V4에서는 양팔을 손목까지 연속된 메시로 만들고 겨드랑이의 피부 조각을 셔츠 주름으로 교체했다. 수정 후 146·156·172프레임과 172·184·196프레임의 배 두드리기를 측면에서도 확인한다.
+- Unity 월드에는 수업 전후의 **정적 모델 2개**를 사용한다. Blender에서 수정한 뒤 [export_lesson.py](../Models/GluttonyTrainer/export_lesson.py)를 실행하면 1·216프레임에서 `Assets/Gluttony/Hungry.fbx`, `Satisfied.fbx`, `Feast.png`를 다시 만든다. 재임포트 후 [Feast.mat](../Assets/Gluttony/Feast.mat)와 프리팹 양쪽 메시 참조를 확인한다. 영상은 별도로 렌더링해 `Assets/StreamingAssets/GluttonyLesson.mp4`에 복사한다. 인수인계 시점에는 V4 영상과 해시가 같다. 이전 버전 생성 스크립트는 해당 단계의 파일을 덮어쓰므로 V4 직접 수정본을 먼저 보존한다.
+
+#### 검증 결과와 보류 사항
+
+- Unity 에디터 싱글 플레이에서 바게트 섭취 후 체중 0, 영상 5프레임에서 중단 후 재접근·완주, NPC 교체, 쿠키 선택 및 섭취 후 체중 1, 체중을 0으로 직접 재설정한 뒤 수업 재발동 방지, 이어서 박치기 습득까지 통과했다. 위치와 섭취 시작은 임시 검사 코드로 제어했다. 이번 검사에서 캣 휠로 직접 감량하지는 않았다. 임시 검사 코드는 제거했고 로컬 기록은 `Temp/FeastValidation.txt`에 있다.
+- Windows 로컬 페어용 별도 빌드 `Builds/GluttonyCheck/Builds/LocalPair/Marmot.exe`는 오류 0·경고 1로 성공했다. **두 플레이어를 실행하지 않았다.** 이전 날짜의 2인 통과 기록은 폭식 수업을 포함하지 않는다. 루트 [Test-PairFood.ps1](../Test-PairFood.ps1)은 `Builds/LocalPair`를 사용하므로 재개 시 최신 빌드 경로부터 확인한다.
+- [PairFood](../Assets/Marmot08/PairFood.cs)는 음식을 먹은 로컬 플레이어만 체중 증가를 판정하고 상대는 [MarmotPose](../Assets/Marmot08/MarmotPose.cs)의 체중을 반영한다. [PairFoodCheck](../Assets/Marmot08/PairFoodCheck.cs)는 영상 없는 자동 검사를 위해 습득 상태로 시작한다. 재개 시 자동 검사와 별개로 한쪽만 수업을 마친 상태에서 양쪽의 입력·NPC 표시·음식 전달·섭취자 체중 동기화와 캣 휠 감량을 확인한다.
+- 커밋 전 새 `Assets/Gluttony/`, `Assets/Script/MarmotLesson.cs`, 수업 MP4와 각 Unity `.meta` 누락에 주의한다. `Models/GluttonyTrainer/`와 새 레퍼런스도 미추적 상태다. `.blend1`은 백업이다. TextMesh Pro 폰트와 ProjectSettings의 변경은 폭식 기능과 구분해 diff를 확인한다.
 
 ### 박치기 습득과 사용
 
@@ -107,9 +128,12 @@ Unity 6000.7.1f1, URP 17.7.0, Input System 6.7.0. 기준 커밋은 PR #4 병합 
 
 ## 비만 마멋과 캣 휠
 
+- SampleScene에서는 먼저 박치기 스승 오른쪽의 식탁(3.25, 0, -1.6)에 2.1m 이내로 접근한다. [폭식 수업](../Assets/Gluttony/GluttonyLesson.cs) 영상이 정상 종료되면 해당 플레이어가 폭식을 습득하고 NPC가 비만 모습으로 바뀐다. 식탁 앞 쿠키로 바로 시험할 수 있다. 수업 전에도 인간 음식은 소모되지만 살이 찌지 않는다. 감량해도 습득 상태는 유지되고 씬을 다시 시작하면 초기화된다.
+- 박치기와 폭식은 [MarmotLesson](../Assets/Script/MarmotLesson.cs)의 영상 재생과 입력 잠금을 공유한다. 영상 중단 후에는 범위 밖으로 나갔다가 다시 접근한다. 2인 음식 자동 검사는 영상 없이 습득한 상태로 시작한다. 실제 두 플레이어의 독립적인 수업 진행은 별도 검증이 필요하다.
+
 - 비만 상태에서는 걷기·기어가기·사다리 속도와 점프 높이가 절반으로 줄고 질주가 잠긴다. SampleScene에서 보행은 1.1m/s, 점프 높이는 0.35m다. 캣 휠의 자동 달리기는 유지하며 감량을 마치고 하차하면 원래 이동 능력이 돌아온다.
 
-- SampleScene에서 쿠키나 바게트를 E로 줍고 Enter 또는 마우스 왼쪽 버튼으로 먹는다. 식사가 끝나면 약 0.5초 동안 살이 찐다. 새 인간 음식은 FoodPickup의 Human Food를 켠다.
+- SampleScene에서 쿠키나 바게트를 E로 줍고 Enter 또는 마우스 왼쪽 버튼으로 먹는다. 폭식을 습득한 뒤에는 식사가 끝나면 약 0.5초 동안 살이 찐다. 새 인간 음식은 FoodPickup의 Human Food를 켠다.
 - 시작 지점 오른쪽, 황금 사과 옆 캣 휠 앞에서 빈손으로 땅에 서서 E 또는 게임패드 북쪽 버튼을 누른다. 자동으로 탑승해 걷고 달리며 감량한 뒤 약 12.5초 만에 내려온다. [탑승 직후](../Models/CatWheel/Unity-Before.png)와 [감량 완료](../Models/CatWheel/Unity-After.png)는 Windows 플레이어에서 촬영했다.
 - [마멋 메시](../Assets/Marmot08/Marmot08-Sploot.asset)에 기존 포복용 셰이프 키와 Obese, Nibble을 함께 넣었다. 식사 중에도 메시를 유지한다. [캣 휠 프리팹](../Assets/CatWheel/CatWheel.prefab)은 [Blender 주행 장면](../Models/CatWheel/WheelSlim.blend)의 30fps 골격 동작과 360프레임의 위치, 회전, 감량 데이터를 사용한다. Blender 수정은 Unity에 자동 반영되지 않는다.
 - 두 PC는 같은 버전으로 빌드한다. Marmot.Pose.9로 체형을 보내고 한 번에 한 명만 호스트 승인으로 탑승한다. Test-PairFood.ps1에서 호스트와 게스트의 감량 및 하차를 검사한다.

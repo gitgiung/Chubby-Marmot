@@ -114,6 +114,8 @@ public sealed class PairFoodCheck : MonoBehaviour
     IEnumerator Check()
     {
         Mark("connect", 45);
+        // The headless food/ride test starts after training; it cannot play lesson videos.
+        player.HasGluttony = true;
         var items = FindObjectsByType<FoodPickup>();
         Array.Sort(items, (a,b) => string.CompareOrdinal(a.name, b.name));
         yield return new WaitUntil(() => pair.HasPose);

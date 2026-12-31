@@ -43,7 +43,7 @@ public sealed class MarmotHeadbutt : MonoBehaviour
         if (!movement.enabled || !motor.enabled || Time.deltaTime <= 0) return;
         float t = Time.time - started;
         // A click that only grabs the mouse for the camera is not a headbutt (same rule as eating).
-        if (t >= Cooldown && movement.HasHeadbutt && movement.OnGround && !movement.IsEating && !movement.HeldFood && attack.WasPressedThisFrame() &&
+        if (t >= Cooldown && !movement.WatchingLesson && movement.HasHeadbutt && movement.OnGround && !movement.IsEating && !movement.HeldFood && attack.WasPressedThisFrame() &&
             (attack.activeControl?.device is not Mouse || (orbit && orbit.MouseLookActive)))
         {
             started = Time.time;
